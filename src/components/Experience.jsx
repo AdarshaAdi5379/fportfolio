@@ -1,130 +1,122 @@
+import { Calendar, CheckCircle2, MapPin } from 'lucide-react'
+
 function Experience() {
-    const timelineItems = [
+    const roles = [
         {
-            number: '01',
-            category: 'SOFTWARE DEVELOPMENT',
-            period: 'May 2026 — Present',
+            company: 'Royal Epic Interior & Furniture',
             role: 'Software Developer',
-            organization: 'Royal Epic Interior & Furniture • Bengaluru',
-            summary:
-                'Build and manage the company’s e-commerce website and internal platform using React, TypeScript, Express, Supabase, and Razorpay.',
+            period: 'Aug 2026 — Present',
+            location: 'Bengaluru, India',
+            type: 'Current Role',
+            badgeClass: 'bg-bottle text-ivory',
             highlights: [
-                'Developed the product catalog, cart, checkout, orders, quotations, invoices, reviews, and customer enquiry flows, with 80+ products listed and 120+ orders processed.',
-                'Built a 22-module admin dashboard and streamlined daily operations, reducing manual work by around 40%.',
-                'Integrated Gemini-based AI features for interior consultation, including chat, voice interaction, and AI generated design ideas.',
-                'Handle production deployment, payments, database setup, CI/CD, domain configuration, maintenance, and new feature development.',
+                'Architected and actively maintain the customer-facing e-commerce storefront in React, TypeScript, Node.js, Express, Supabase, and Razorpay — processing 120+ customer orders with 80+ cataloged products.',
+                'Engineered a comprehensive 22-module administrative ERP managing catalog inventory, orders, quotations, automated invoice generation, appointments, and reporting, reducing manual operational overhead by ~40%.',
+                'Built an integrated Telecaller CRM featuring automated website enquiry capture, lead assignment algorithms, call logging, follow-up scheduling, and granular role-based access control (RBAC).',
+                'Developed and deployed an internal Android Field Sales CRM in React Native, Expo, and Supabase featuring GPS-verified on-site visits, photo proof capture, real-time employee location tracking, and Firebase push notifications.',
             ],
+            tech: ['React', 'TypeScript', 'Node.js', 'Express', 'Supabase', 'React Native', 'Razorpay', 'Firebase'],
         },
         {
-            number: '02',
-            category: 'FULL STACK DEVELOPMENT',
-            period: 'Jan 2026 — Apr 2026',
+            company: 'Edubricz Technologies',
             role: 'Full Stack Developer',
-            organization: 'Edubricz Technologies • Bengaluru',
-            summary:
-                'Worked on HOST, a deployment platform used to host and manage 50+ projects, including a majority of WordPress applications.',
+            period: 'Jan 2026 — Jul 2026',
+            location: 'Bengaluru, India',
+            type: 'Full-Time Experience',
+            badgeClass: 'bg-vermilion text-ivory',
             highlights: [
-                'Automated tenant setup, configuration, Docker-based deployments, and application lifecycle workflows.',
-                'Built React dashboards and Django REST APIs for authentication, user roles, tenant management, and resource allocation.',
-                'Managed AWS EC2 deployments across 70+ containers, along with monitoring, backups, and application failover workflows.',
-                'Built and deployed a sales tracking system used by 8 salespeople across 70+ schools, helping manage visits, routes, and sales activity.',
+                'Engineered key subsystems for HOST, a deployment management platform used to host, orchestrate, and supervise 50+ projects across 70+ Docker containers and AWS EC2 instances.',
+                'Built React control dashboards and Django REST APIs implementing authentication, multi-tenant isolation, container resource quotas, and automated deployment workflows.',
+                'Automated tenant provisioning pipelines and managed AWS infrastructure including automated backup snapshots to encrypted S3 buckets, health monitoring, and container failover routines.',
+                'Built and deployed a field sales tracking platform used daily by 8 sales representatives coordinating school partner networks across 70+ educational institutions.',
             ],
+            tech: ['React', 'Python', 'Django REST', 'Docker', 'AWS EC2', 'AWS S3', 'Nginx', 'MySQL'],
         },
         {
-            number: '03',
-            category: 'AI PLATFORM ENGINEERING',
-            period: '2026',
-            role: 'Creator & Lead Engineer',
-            organization: 'Scritur (scritur.space)',
-            summary:
-                'Built and deployed an AI learning platform used by 20+ active users, turning YouTube videos, PDFs, documents, websites, and GitHub repositories into a searchable AI tutor with cited answers and streaming chat.',
-            highlights: [
-                'Added AI-powered flashcards, quizzes, personalized learning paths, spaced repetition, an AI Mentor, and progress tracking.',
-                'Built workspaces, Google & GitHub OAuth, Razorpay subscriptions, usage limits, and guest account migration.',
-                'Implemented RAG-based search and LLM integration using FastAPI, PostgreSQL, ChromaDB, OpenAI, Docker, and React.',
-            ],
-        },
-        {
-            number: '04',
-            category: 'EDUCATION',
+            company: 'PES Institute of Technology & Management',
+            role: 'B.E. in Computer Science & Engineering',
             period: '2022 — 2026',
-            role: 'B.E. in Computer Science and Engineering',
-            organization: 'PES Institute of Technology and Management, Shivamogga',
-            summary:
-                'Bachelor of Engineering in Computer Science and Engineering (Visvesvaraya Technological University).',
+            location: 'Shivamogga / Bengaluru, India',
+            type: 'Education',
+            badgeClass: 'bg-carbon-slate text-bed-lit',
             highlights: [
-                'Graduated with CGPA: 8.0 / 10',
-                'Strong foundation in distributed systems, algorithms, database architecture, and machine learning.',
+                'Graduated with 8.0 / 10 CGPA, establishing core competencies in Data Structures, Algorithms, Distributed Computing, Database Management Systems, and Computer Networks.',
+                'Pine Labs AWS Hackathon Winner: Engineered PayStream, an automated event-driven payment trigger pipeline.',
+                'Authored and presented research on deep learning medical segmentation using GM-UNet and Visual Mamba architectures.',
             ],
+            tech: ['Algorithms', 'Data Structures', 'Distributed Systems', 'Computer Networks', 'Machine Learning'],
         },
     ]
 
     return (
-        <section
-            id="experience"
-            className="py-24 md:py-36 bg-editorial-surface border-b border-editorial-border"
-        >
-            <div className="editorial-container">
-                {/* Section Header */}
-                <div className="max-w-3xl mb-16 md:mb-24">
-                    <span className="text-[11px] uppercase tracking-editorial text-editorial-muted font-medium block mb-4">
-                        TIMELINE & CAREER
-                    </span>
-                    <h2 className="text-section-fluid font-light text-editorial-text leading-[1.08] tracking-tight">
-                        Experience & Education
+        <section id="experience" className="relative py-20 md:py-28 border-b-[1.5px] border-carbon">
+            <div className="shell">
+                <div className="mb-12 md:mb-16 flex flex-col justify-between gap-4 md:flex-row md:items-end border-b-[1.5px] border-carbon pb-6">
+                    <h2 className="font-display font-extrabold uppercase text-4xl sm:text-6xl tracking-[-0.02em] text-carbon leading-none">
+                        Production Track Record
                     </h2>
+                    <p className="max-w-md text-sm sm:text-base text-ink-secondary font-medium leading-snug">
+                        Demonstrated ownership delivering commercial storefronts, internal ERPs, and cloud container infrastructure.
+                    </p>
                 </div>
 
-                {/* Timeline Rows */}
-                <div className="divide-y divide-editorial-border border-t border-b border-editorial-border">
-                    {timelineItems.map((item) => (
-                        <div
-                            key={item.number}
-                            className="py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12"
-                        >
-                            {/* Left Metadata Column (4 Cols) */}
-                            <div className="lg:col-span-4 flex flex-col justify-between">
+                {/* Role Timetable Plates */}
+                <div className="space-y-8">
+                    {roles.map((item) => (
+                        <article key={item.company} className="border-[1.5px] border-carbon">
+                            {/* Carbon Header Bar */}
+                            <div className="bg-carbon text-ivory px-6 sm:px-8 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
                                 <div>
-                                    <div className="flex items-center gap-3 text-editorial-muted text-xs mb-3">
-                                        <span className="font-mono text-sm text-editorial-text font-medium">
-                                            {item.number}
-                                        </span>
-                                        <span aria-hidden="true">/</span>
-                                        <span className="uppercase tracking-editorial text-[10px] font-medium">
-                                            {item.category}
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <h3 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight text-ivory">
+                                            {item.role}
+                                        </h3>
+                                        <span className={`font-display text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 ${item.badgeClass}`}>
+                                            {item.type}
                                         </span>
                                     </div>
-                                    <span className="text-sm font-mono text-editorial-muted">
-                                        {item.period}
-                                    </span>
+                                    <div className="mt-1 flex flex-wrap items-center gap-3 text-sm text-ink-onDarkMuted">
+                                        <span className="font-semibold text-bed-lit">{item.company}</span>
+                                        <span className="text-ivory/30">·</span>
+                                        <span className="inline-flex items-center gap-1 font-mono text-xs">
+                                            <MapPin className="w-3.5 h-3.5 text-bed-lit" aria-hidden="true" />
+                                            <span>{item.location}</span>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div className="inline-flex items-center gap-2 font-mono text-xs tabular-nums text-bed-lit border border-ivory/25 px-3 py-1.5 self-start md:self-auto">
+                                    <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+                                    <span>{item.period}</span>
                                 </div>
                             </div>
 
-                            {/* Right Content Column (8 Cols) */}
-                            <div className="lg:col-span-8">
-                                <h3 className="text-2xl md:text-3xl font-light text-editorial-text tracking-tight mb-2">
-                                    {item.role}
-                                </h3>
-                                <p className="text-sm uppercase tracking-wider text-editorial-muted font-medium mb-6">
-                                    {item.organization}
-                                </p>
+                            {/* Opaque Bible Ivory Body */}
+                            <div className="bg-ivory p-6 sm:p-8">
+                                <ul className="space-y-3 mb-6">
+                                    {item.highlights.map((point, pIdx) => (
+                                        <li key={pIdx} className="flex items-start gap-2.5 text-sm sm:text-base text-ink-secondary leading-relaxed">
+                                            <CheckCircle2 className="w-4 h-4 text-bottle mt-1 flex-shrink-0" aria-hidden="true" />
+                                            <span>{point}</span>
+                                        </li>
+                                    ))}
+                                </ul>
 
-                                <p className="text-base text-editorial-text/85 font-normal leading-relaxed mb-6">
-                                    {item.summary}
-                                </p>
-
-                                {item.highlights && item.highlights.length > 0 && (
-                                    <ul className="space-y-2.5 pt-4 border-t border-editorial-border/60 text-sm text-editorial-muted">
-                                        {item.highlights.map((highlight, idx) => (
-                                            <li key={idx} className="flex items-start gap-3">
-                                                <span className="w-1.5 h-1.5 rounded-full bg-editorial-text/40 mt-2 flex-shrink-0" aria-hidden="true" />
-                                                <span className="text-editorial-text/80 leading-relaxed font-normal">{highlight}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
+                                <div className="pt-4 border-t border-carbon/20 flex flex-wrap items-center gap-1.5">
+                                    <span className="font-mono text-xs font-semibold uppercase text-ink-muted mr-2">
+                                        Stack:
+                                    </span>
+                                    {item.tech.map((t) => (
+                                        <span
+                                            key={t}
+                                            className="font-mono text-xs border border-carbon/30 bg-ivory-warm px-2.5 py-0.5 text-carbon"
+                                        >
+                                            {t}
+                                        </span>
+                                    ))}
+                                </div>
                             </div>
-                        </div>
+                        </article>
                     ))}
                 </div>
             </div>

@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T15:01:45+05:30",
+  "title": "Design System: Adarsha K K — Production Systems Timetable",
+  "extensions": {
+    "colorMeta": {
+      "goldenrod-bed": {
+        "role": "primary",
+        "displayName": "Lit Goldenrod Bed",
+        "canonical": "#e2ab2e",
+        "tonalRamp": ["#3b2b07", "#5c440c", "#826112", "#a87e19", "#c7921e", "#e2ab2e", "#ebb941", "#f6da8b"]
+      },
+      "carbon-ink": {
+        "role": "primary",
+        "displayName": "Carbon Ink",
+        "canonical": "#172122",
+        "tonalRamp": ["#0b1011", "#172122", "#233032", "#334345", "#4c5f61", "#6c8082", "#99aaaa", "#ced7d7"]
+      },
+      "bible-ivory": {
+        "role": "neutral",
+        "displayName": "Bible Ivory",
+        "canonical": "#f3ede0",
+        "tonalRamp": ["#36332c", "#544f44", "#767062", "#9b9484", "#bfb7a6", "#e8dfca", "#f3ede0", "#faf7f0"]
+      },
+      "vermilion": {
+        "role": "secondary",
+        "displayName": "Signal Vermilion",
+        "canonical": "#b83527",
+        "tonalRamp": ["#3c100b", "#5c1912", "#822319", "#93271c", "#b83527", "#cf4f40", "#e37e72", "#f4bbb4"]
+      },
+      "bottle-green": {
+        "role": "secondary",
+        "displayName": "Bottle Green",
+        "canonical": "#1e593a",
+        "tonalRamp": ["#091d12", "#10301f", "#16422b", "#1e593a", "#2a754e", "#409468", "#6fb891", "#b4dec7"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero thesis statement (<h1>) only." },
+      "headline": { "displayName": "Headline", "purpose": "Uppercase section headers (<h2>)." },
+      "title": { "displayName": "Title", "purpose": "Project, experience, and capability titles (<h3>)." },
+      "body": { "displayName": "Body", "purpose": "Summaries, taglines, and highlights." },
+      "label": { "displayName": "Label", "purpose": "System IDs, live IST clock, metrics, and stack tags." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "modal-in", "value": "200ms cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Subtle modal entrance from bottom +8px." },
+      { "name": "state-transition", "value": "180ms cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Tab and button color transitions." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "2xl", "value": "1536px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Raked Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Parallelogram (-11deg) Carbon CTA with flat inner Goldenrod text.",
+      "html": "<button class=\"ds-btn-primary\"><span>INSPECT SYSTEMS</span></button>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; background:#172122; color:#ebb941; border:1.5px solid #172122; padding:12px 24px; transform:skewX(-11deg); font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:14px; text-transform:uppercase; letter-spacing:0.05em; cursor:pointer; transition:background-color 180ms ease; } .ds-btn-primary > span { transform:skewX(11deg); display:inline-block; } .ds-btn-primary:hover { background:#233032; } .ds-btn-primary:focus-visible { outline:2px solid #172122; outline-offset:3px; }"
+    },
+    {
+      "name": "Secondary Ivory Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Parallelogram (-11deg) opaque Bible Ivory action button.",
+      "html": "<button class=\"ds-btn-secondary\"><span>RESUME PDF</span></button>",
+      "css": ".ds-btn-secondary { display:inline-flex; align-items:center; background:#f3ede0; color:#172122; border:1.5px solid #172122; padding:12px 24px; transform:skewX(-11deg); font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:14px; text-transform:uppercase; letter-spacing:0.05em; cursor:pointer; transition:background-color 180ms ease; } .ds-btn-secondary > span { transform:skewX(11deg); display:inline-block; } .ds-btn-secondary:hover { background:#e8dfca; }"
+    },
+    {
+      "name": "Raked Timetable Nav Tab",
+      "kind": "nav",
+      "description": "Joined -11deg navigation tab shifting from Goldenrod to Carbon when active.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-tab ds-tab-active\" href=\"#projects\"><span>Work</span></a><a class=\"ds-tab\" href=\"#experience\"><span>Experience</span></a></nav>",
+      "css": ".ds-nav { display:inline-flex; } .ds-tab { border:1.5px solid #172122; padding:6px 16px; background:#e2ab2e; color:#172122; transform:skewX(-11deg); font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:14px; text-transform:uppercase; text-decoration:none; letter-spacing:0.05em; transition:background-color 180ms ease; } .ds-tab + .ds-tab { margin-left:-1.5px; } .ds-tab > span { display:block; transform:skewX(11deg); } .ds-tab:hover { background:#f3ede0; } .ds-tab-active, .ds-tab-active:hover { background:#172122; color:#ebb941; }"
+    },
+    {
+      "name": "Bible Ivory Prose Pane",
+      "kind": "card",
+      "refersTo": "pane-ivory",
+      "description": "Opaque paper-tone reading surface with sharp 1.5px Carbon rule.",
+      "html": "<div class=\"ds-ivory-pane\"><h3>Scritur AI</h3><p>Multi-source RAG knowledge engine.</p></div>",
+      "css": ".ds-ivory-pane { background:#f3ede0; color:#172122; border:1.5px solid #172122; padding:24px; font-family:'Source Sans 3',sans-serif; } .ds-ivory-pane h3 { font-family:'Barlow Condensed',sans-serif; font-size:24px; font-weight:700; text-transform:uppercase; margin:0 0 6px; } .ds-ivory-pane p { margin:0; color:#263234; font-size:15px; line-height:1.5; }"
+    },
+    {
+      "name": "Stack Chip",
+      "kind": "chip",
+      "description": "Monospace square technology label on Warm Ivory.",
+      "html": "<span class=\"ds-chip\">FastAPI</span>",
+      "css": ".ds-chip { display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#172122; background:#e8dfca; border:1px solid rgba(23,33,34,0.3); padding:2px 10px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lit Goldenrod Slide Rack",
+    "overview": "An engineering production timetable laid out on an illuminated goldenrod workbed (#E2AB2E), pairing opaque Bible Ivory prose panes with dark Carbon Slate telemetry boards and -11deg raked parallelogram tabs. Every surface reads as printed schedule hardware rather than a glowing SaaS template, rejecting cold blue/cyan gradients, decorative blur, and eyebrow clutter.",
+    "keyCharacteristics": [
+      "Warm lit goldenrod field carrying the entire page rhythm.",
+      "Sharp 0px corners with 1.5px Carbon rules (#172122) and zero ghost shadows.",
+      "Condensed uppercase Barlow Condensed display headlines paired with Source Sans 3 prose and IBM Plex Mono tabular data.",
+      "Fixed-cell functional accents: Bottle Green (#1E593A) confirms live production; Vermilion (#B83527) signals high-stakes or commercial load."
+    ],
+    "rules": [
+      { "name": "The Two-Signal Rule", "body": "Only Bottle Green and Vermilion carry status meaning; never introduce blue, cyan, or purple highlights anywhere on the main surface.", "section": "colors" },
+      { "name": "The Opaque Prose Rule", "body": "Long-form prose never sits directly on translucent glass or glowing particles; prose always rests on opaque Bible Ivory or opaque Carbon plates.", "section": "colors" },
+      { "name": "The Real-Data Mono Rule", "body": "Use IBM Plex Mono exclusively for IDs, timestamps, metrics, and stack pills—never for multi-word prose taglines or subtitles.", "section": "typography" },
+      { "name": "The Border-Not-Shadow Rule", "body": "Elevation is declared once via 1.5px solid #172122 borders (and 2px on modal dialogs); never combine borders with soft drop shadows.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep Barlow Condensed uppercase headings flush without eyebrow kickers above them.",
+      "Do use tabular-nums on every live clock, index code, and metric readout.",
+      "Do preserve prefers-reduced-motion static fallbacks on Lenis and StoryCanvas."
+    ],
+    "donts": [
+      "Don't add blue, cyan, or purple gradients, glowing particle backdrops, or backdrop-blur glass cards.",
+      "Don't nest bordered cards inside padded cards; use flush split borders instead.",
+      "Don't use Unicode emojis or arrow characters where lucide-react vector icons belong."
+    ]
+  }
+}

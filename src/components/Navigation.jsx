@@ -1,152 +1,166 @@
 import { useEffect, useState } from 'react'
+import { FileDown, Menu, X } from 'lucide-react'
 
-function Navigation() {
-    const [scrolled, setScrolled] = useState(false)
-    const [mobileOpen, setMobileOpen] = useState(false)
+const NAV_LINKS = [
+    { id: 'projects', label: 'Work', href: '#projects' },
+    { id: 'experience', label: 'Experience', href: '#experience' },
+    { id: 'capabilities', label: 'Capabilities', href: '#capabilities' },
+    { id: 'repositories', label: 'Codebases', href: '#repositories' },
+    { id: 'contact', label: 'Contact', href: '#contact' },
+]
+
+function Navigation({ onOpenStory }) {
+    const [open, setOpen] = useState(false)
+    const [activeSection, setActiveSection] = useState('')
 
     useEffect(() => {
-        const handleScroll = () => {
-            setScrolled(window.scrollY > 20)
+        const onScroll = () => {
+            const scrollPos = window.scrollY + window.innerHeight * 0.35
+            let current = ''
+            for (let i = NAV_LINKS.length - 1; i >= 0; i--) {
+                const el = document.getElementById(NAV_LINKS[i].id)
+                if (el && el.offsetTop <= scrollPos) {
+                    current = NAV_LINKS[i].id
+                    break
+                }
+            }
+            setActiveSection(current)
         }
-        handleScroll()
-        window.addEventListener('scroll', handleScroll, { passive: true })
-        return () => window.removeEventListener('scroll', handleScroll)
+        onScroll()
+        window.addEventListener('scroll', onScroll, { passive: true })
+        return () => window.removeEventListener('scroll', onScroll)
     }, [])
 
     useEffect(() => {
-        const handleKeyDown = (e) => {
-            if (e.key === 'Escape' && mobileOpen) {
-                setMobileOpen(false)
-            }
+        if (!open) return undefined
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') setOpen(false)
         }
-        window.addEventListener('keydown', handleKeyDown)
-        return () => window.removeEventListener('keydown', handleKeyDown)
-    }, [mobileOpen])
-
-    const navLinks = [
-        { label: 'ABOUT', href: '#about' },
-        { label: 'EXPERIENCE', href: '#experience' },
-        { label: 'SERVICES', href: '#services' },
-        { label: 'PROJECTS', href: '#projects' },
-        { label: 'CONTACT', href: '#contact' },
-    ]
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
+    }, [open])
 
     return (
-        <header
-            className={`fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md transition-all duration-300 ${
-                scrolled ? 'border-b border-editorial-border py-4 shadow-[0_1px_0_0_rgba(0,0,0,0.03)]' : 'py-6 md:py-8'
-            }`}
-        >
-            <nav className="editorial-container flex items-center justify-between" aria-label="Main navigation">
-                {/* Left: Quick Contact Metadata (Desktop) */}
-                <div className="hidden lg:flex items-center gap-10 text-xs">
-                    <a
-                        href="#hero"
-                        className="text-editorial-text font-medium tracking-tight text-sm hover:opacity-70 transition-opacity"
-                    >
-                        ADARSHA K K
-                    </a>
-                    <div className="h-3 w-px bg-editorial-border" aria-hidden="true" />
-                    <div className="flex items-center gap-2">
-                        <span className="text-[10px] uppercase tracking-editorial text-editorial-muted">WRITE ME</span>
-                        <a
-                            href="mailto:adarshakk1234@gmail.com"
-                            className="text-editorial-text hover:text-editorial-muted transition-colors font-normal lowercase tracking-normal text-xs"
-                        >
-                            adarshakk1234@gmail.com
-                        </a>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <span className="text-[10px] uppercase tracking-editorial text-editorial-muted">CALL ME</span>
-                        <a
-                            href="tel:+918050790981"
-                            className="text-editorial-text hover:text-editorial-muted transition-colors font-normal tracking-normal text-xs"
-                        >
-                            +91 8050790981
-                        </a>
-                    </div>
-                </div>
-
-                {/* Mobile / Tablet Brand */}
-                <div className="lg:hidden flex items-center">
-                    <a
-                        href="#hero"
-                        className="text-editorial-text font-medium text-sm tracking-tight"
-                    >
-                        ADARSHA K K
-                    </a>
-                </div>
-
-                {/* Right: Section Navigation (Desktop) */}
-                <div className="hidden md:flex items-center gap-7 lg:gap-9">
-                    {navLinks.map((link) => (
-                        <a
-                            key={link.label}
-                            href={link.href}
-                            className="text-[11px] uppercase tracking-editorial text-editorial-text/90 hover:text-editorial-text relative py-1 transition-colors group"
-                        >
-                            <span>{link.label}</span>
-                            <span className="absolute left-0 bottom-0 w-0 h-px bg-editorial-text transition-all duration-300 group-hover:w-full" />
-                        </a>
-                    ))}
-                    <a
-                        href="/Adarsha_KK_Dev.pdf"
-                        download
-                        className="text-[11px] uppercase tracking-editorial text-editorial-text border border-editorial-border hover:border-editorial-text px-3 py-1.5 transition-colors"
-                    >
-                        RESUME
-                    </a>
-                </div>
-
-                {/* Mobile Menu Toggle Button */}
-                <button
-                    type="button"
-                    onClick={() => setMobileOpen((prev) => !prev)}
-                    className="md:hidden text-[11px] uppercase tracking-editorial text-editorial-text py-2 px-3 border border-editorial-border focus:outline-none"
-                    aria-expanded={mobileOpen}
-                    aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+        <>
+            <header className="sticky top-0 z-50 border-b-[1.5px] border-carbon bg-bed">
+                <nav
+                    aria-label="Primary navigation"
+                    className="shell h-16 sm:h-[72px] flex items-center justify-between gap-4"
                 >
-                    {mobileOpen ? 'CLOSE' : 'MENU'}
-                </button>
-            </nav>
+                    {/* Boxed Timetable Brand Plate */}
+                    <a
+                        href="#hero"
+                        className="inline-flex flex-col border-[1.5px] border-carbon px-3 py-1 bg-bed hover:bg-ivory transition-colors"
+                    >
+                        <span className="font-display font-extrabold text-lg sm:text-xl leading-none tracking-tight uppercase text-carbon">
+                            Adarsha K K
+                        </span>
+                        <span className="font-mono text-[10px] leading-tight uppercase tracking-wider text-ink-secondary">
+                            Full-Stack &amp; Systems
+                        </span>
+                    </a>
 
-            {/* Mobile Navigation Drawer */}
-            {mobileOpen && (
-                <div className="md:hidden border-t border-editorial-border bg-white px-6 py-8 animate-fadeIn">
-                    <div className="flex flex-col gap-5">
-                        {navLinks.map((link) => (
-                            <a
-                                key={link.label}
-                                href={link.href}
-                                onClick={() => setMobileOpen(false)}
-                                className="text-xs uppercase tracking-editorial text-editorial-text py-1 border-b border-editorial-border/40"
-                            >
-                                {link.label}
-                            </a>
-                        ))}
-                        <a
-                            href="/Adarsha_KK_Dev.pdf"
-                            download
-                            onClick={() => setMobileOpen(false)}
-                            className="text-xs uppercase tracking-editorial text-editorial-text py-1 border-b border-editorial-border/40"
-                        >
-                            DOWNLOAD RESUME
-                        </a>
+                    {/* Desktop Raked Timetable Tabs */}
+                    <div className="hidden md:flex items-center">
+                        {NAV_LINKS.map((link, idx) => {
+                            const isActive = activeSection === link.id
+                            return (
+                                <a
+                                    key={link.label}
+                                    href={link.href}
+                                    aria-current={isActive ? 'location' : undefined}
+                                    className={`rake-box ${idx > 0 ? '-ml-[1.5px]' : ''} border-[1.5px] border-carbon px-4 py-1.5 font-display text-sm font-bold uppercase tracking-wider transition-colors ${
+                                        isActive
+                                            ? 'bg-carbon text-bed-lit z-10'
+                                            : 'bg-bed text-carbon hover:bg-ivory'
+                                    }`}
+                                >
+                                    <span className="rake-unskew block">{link.label}</span>
+                                </a>
+                            )
+                        })}
                     </div>
 
-                    <div className="mt-8 pt-6 border-t border-editorial-border space-y-3 text-xs">
-                        <div className="flex flex-col">
-                            <span className="text-[10px] uppercase tracking-editorial text-editorial-muted mb-0.5">WRITE ME</span>
-                            <a href="mailto:adarshakk1234@gmail.com" className="text-editorial-text">adarshakk1234@gmail.com</a>
-                        </div>
-                        <div className="flex flex-col">
-                            <span className="text-[10px] uppercase tracking-editorial text-editorial-muted mb-0.5">CALL ME</span>
-                            <a href="tel:+918050790981" className="text-editorial-text">+91 8050790981</a>
+                    {/* Right Utility Actions */}
+                    <div className="flex items-center gap-2.5">
+                        <a
+                            href="/Adarsha_.pdf"
+                            download
+                            className="hidden sm:inline-flex items-center gap-1.5 border-[1.5px] border-carbon bg-ivory px-3.5 py-2 font-display text-sm font-bold uppercase tracking-wider text-carbon hover:bg-ivory-warm transition-colors"
+                        >
+                            <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Resume</span>
+                        </a>
+
+                        <a
+                            href="#contact"
+                            className="hidden sm:inline-flex rake-box border-[1.5px] border-carbon bg-carbon px-4 py-2 font-display text-sm font-bold uppercase tracking-wider text-bed-lit hover:bg-carbon-slate transition-colors"
+                        >
+                            <span className="rake-unskew block">Hire / Contract</span>
+                        </a>
+
+                        <button
+                            type="button"
+                            onClick={() => setOpen(!open)}
+                            aria-expanded={open}
+                            className="w-11 h-11 flex items-center justify-center border-[1.5px] border-carbon bg-ivory text-carbon md:hidden hover:bg-ivory-warm transition-colors cursor-pointer"
+                            aria-label={open ? 'Close Menu' : 'Open Menu'}
+                        >
+                            {open ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
+                        </button>
+                    </div>
+                </nav>
+            </header>
+
+            {/* Mobile Drawer */}
+            {open && (
+                <div className="fixed inset-0 z-40 bg-carbon text-ivory md:hidden flex flex-col justify-center px-6 pt-16">
+                    <div className="space-y-3 max-w-sm mx-auto w-full">
+                        {NAV_LINKS.map((link, idx) => {
+                            const isActive = activeSection === link.id
+                            return (
+                                <a
+                                    key={link.label}
+                                    href={link.href}
+                                    aria-current={isActive ? 'location' : undefined}
+                                    onClick={() => setOpen(false)}
+                                    className={`flex items-center justify-between py-3 px-4 border-[1.5px] transition-colors font-display text-2xl font-bold uppercase tracking-wide ${
+                                        isActive
+                                            ? 'border-bed-lit bg-bed text-carbon'
+                                            : 'border-ivory/25 text-ivory hover:border-bed-lit'
+                                    }`}
+                                >
+                                    <span>{link.label}</span>
+                                    <span className="font-mono text-xs tabular-nums">0{idx + 1}</span>
+                                </a>
+                            )
+                        })}
+
+                        <div className="pt-4 grid grid-cols-1 gap-3">
+                            <a
+                                href="/Adarsha_.pdf"
+                                download
+                                onClick={() => setOpen(false)}
+                                className="inline-flex items-center justify-center gap-2 w-full bg-bed py-3.5 font-display text-base font-bold uppercase tracking-wider text-carbon hover:bg-bed-lit transition-colors"
+                            >
+                                <FileDown className="w-4 h-4" aria-hidden="true" />
+                                <span>Download Resume (PDF)</span>
+                            </a>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setOpen(false)
+                                    onOpenStory?.()
+                                }}
+                                className="inline-flex items-center justify-center gap-2 w-full border-[1.5px] border-ivory/40 py-3 font-display text-base font-bold uppercase tracking-wider text-ivory hover:border-bed-lit transition-colors cursor-pointer"
+                            >
+                                <span>Open 3D Story Archive</span>
+                            </button>
                         </div>
                     </div>
                 </div>
             )}
-        </header>
+        </>
     )
 }
 

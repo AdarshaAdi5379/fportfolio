@@ -1,42 +1,46 @@
-function Footer() {
+import { ArrowUp, ArrowUpRight } from 'lucide-react'
+
+function Footer({ onOpenStory, onOpenInspector }) {
     const currentYear = new Date().getFullYear()
 
     const navLinks = [
-        { label: 'ABOUT', href: '#about' },
-        { label: 'EXPERIENCE', href: '#experience' },
-        { label: 'SERVICES', href: '#services' },
-        { label: 'PROJECTS', href: '#projects' },
-        { label: 'CONTACT', href: '#contact' },
+        { label: 'Work', href: '#projects' },
+        { label: 'Experience', href: '#experience' },
+        { label: 'Capabilities', href: '#capabilities' },
+        { label: 'Codebases', href: '#repositories' },
+        { label: 'Contact', href: '#contact' },
     ]
 
     return (
-        <footer className="py-16 md:py-24 bg-editorial-surface border-t border-editorial-border">
-            <div className="editorial-container">
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-12 pb-12 border-b border-editorial-border/60">
-                    {/* Brand Column (6 Cols) */}
+        <footer className="relative border-t-[1.5px] border-carbon bg-carbon text-ivory pt-14 pb-28 md:pt-20 md:pb-32">
+            <div className="shell">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-ivory/20">
+                    {/* Brand Column */}
                     <div className="md:col-span-6">
-                        <h2 className="text-xl font-light tracking-tight text-editorial-text mb-2 uppercase">
-                            Adarsha K K
-                        </h2>
-                        <p className="text-xs uppercase tracking-editorial text-editorial-muted font-medium mb-4">
-                            Full Stack | AI Engineer • Bengaluru, India
-                        </p>
-                        <p className="text-sm text-editorial-muted max-w-md font-normal leading-relaxed">
-                            Software Engineer with hands-on experience building and deploying full stack web applications and AI-powered products.
+                        <div className="inline-flex flex-col border-[1.5px] border-bed-lit px-3 py-1 mb-4">
+                            <span className="font-display font-extrabold text-xl leading-none uppercase text-bed-lit">
+                                Adarsha K K
+                            </span>
+                            <span className="font-mono text-[10px] uppercase tracking-wider text-ink-onDarkMuted">
+                                Bengaluru · India
+                            </span>
+                        </div>
+                        <p className="max-w-md text-sm text-ink-onDarkMuted leading-relaxed">
+                            Crafting maintainable web platforms, container infrastructure, and practical AI systems built to hold under real production load.
                         </p>
                     </div>
 
-                    {/* Navigation Links Column (3 Cols) */}
+                    {/* Navigation Column */}
                     <div className="md:col-span-3">
-                        <span className="text-[10px] uppercase tracking-editorial text-editorial-muted font-medium block mb-4">
-                            NAVIGATION
+                        <span className="font-display text-sm font-bold uppercase tracking-wider text-bed-lit block mb-3">
+                            Schedule Index
                         </span>
-                        <ul className="space-y-2.5">
+                        <ul className="space-y-2">
                             {navLinks.map((link) => (
                                 <li key={link.label}>
                                     <a
                                         href={link.href}
-                                        className="text-xs uppercase tracking-editorial text-editorial-text hover:text-editorial-muted transition-colors"
+                                        className="text-sm text-ink-onDarkMuted hover:text-bed-lit transition-colors"
                                     >
                                         {link.label}
                                     </a>
@@ -45,20 +49,21 @@ function Footer() {
                         </ul>
                     </div>
 
-                    {/* Links & Connect Column (3 Cols) */}
+                    {/* Connect Column */}
                     <div className="md:col-span-3">
-                        <span className="text-[10px] uppercase tracking-editorial text-editorial-muted font-medium block mb-4">
-                            CONNECT
+                        <span className="font-display text-sm font-bold uppercase tracking-wider text-bed-lit block mb-3">
+                            Direct Links
                         </span>
-                        <ul className="space-y-2.5 text-xs uppercase tracking-editorial text-editorial-text">
+                        <ul className="space-y-2 font-mono text-xs text-ink-onDarkMuted">
                             <li>
                                 <a
                                     href="https://scritur.space"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="hover:text-editorial-muted transition-colors font-medium"
+                                    className="inline-flex items-center gap-1 hover:text-bed-lit transition-colors"
                                 >
-                                    scritur.space ↗
+                                    <span>scritur.space</span>
+                                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                                 </a>
                             </li>
                             <li>
@@ -66,9 +71,10 @@ function Footer() {
                                     href="https://linkedin.com/in/adarshakk"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="hover:text-editorial-muted transition-colors"
+                                    className="inline-flex items-center gap-1 hover:text-bed-lit transition-colors"
                                 >
-                                    LinkedIn
+                                    <span>LinkedIn</span>
+                                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                                 </a>
                             </li>
                             <li>
@@ -76,26 +82,26 @@ function Footer() {
                                     href="https://github.com/AdarshaAdi5379"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="hover:text-editorial-muted transition-colors"
+                                    className="inline-flex items-center gap-1 hover:text-bed-lit transition-colors"
                                 >
-                                    GitHub
+                                    <span>GitHub</span>
+                                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                                 </a>
                             </li>
                             <li>
                                 <a
                                     href="mailto:adarshakk1234@gmail.com"
-                                    className="hover:text-editorial-muted transition-colors"
+                                    className="hover:text-bed-lit transition-colors"
                                 >
-                                    Email
+                                    adarshakk1234@gmail.com
                                 </a>
                             </li>
                             <li>
                                 <a
-                                    href="/Adarsha_KK_Dev.pdf"
-                                    download
-                                    className="hover:text-editorial-muted transition-colors"
+                                    href="tel:+918050790981"
+                                    className="hover:text-bed-lit transition-colors tabular-nums"
                                 >
-                                    Resume (PDF)
+                                    +91 8050790981
                                 </a>
                             </li>
                         </ul>
@@ -103,11 +109,28 @@ function Footer() {
                 </div>
 
                 {/* Bottom Bar */}
-                <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-editorial-muted font-normal">
-                    <p>© {currentYear} Adarsha K K. All rights reserved.</p>
-                    <p className="text-[11px] uppercase tracking-editorial">
-                        DESIGNED WITH EDITORIAL RESTRAINT
-                    </p>
+                <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-ink-onDarkMuted">
+                    <p>© {currentYear} Adarsha K K · React, Vite &amp; Tailwind CSS.</p>
+                    <div className="flex items-center gap-5">
+                        <button
+                            type="button"
+                            onClick={() => onOpenInspector?.()}
+                            className="hover:text-bed-lit transition-colors cursor-pointer"
+                        >
+                            Telemetry
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => onOpenStory?.()}
+                            className="hover:text-bed-lit transition-colors cursor-pointer"
+                        >
+                            3D Archive
+                        </button>
+                        <a href="#hero" className="inline-flex items-center gap-1 text-bed-lit hover:underline">
+                            <span>Back to Top</span>
+                            <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+                        </a>
+                    </div>
                 </div>
             </div>
         </footer>

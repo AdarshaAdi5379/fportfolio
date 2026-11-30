@@ -7,36 +7,52 @@ export default {
     theme: {
         extend: {
             colors: {
-                editorial: {
-                    bg: '#FFFFFF',
-                    surface: '#F6F6F6',
-                    text: '#141414',
-                    muted: '#8C8C8C',
-                    border: '#E8E8E8',
-                    accent: '#D9E1C5',
-                    'accent-hover': '#CED8B8',
+                bed: {
+                    DEFAULT: '#E2AB2E',
+                    lit: '#EBB941',
+                    edge: '#C7921E',
+                },
+                carbon: {
+                    DEFAULT: '#172122',
+                    slate: '#233032',
+                    muted: '#334345',
+                },
+                ivory: {
+                    DEFAULT: '#F3EDE0',
+                    warm: '#E8DFCA',
+                },
+                vermilion: {
+                    DEFAULT: '#B83527',
+                    dark: '#93271C',
+                },
+                bottle: {
+                    DEFAULT: '#1E593A',
+                    dark: '#16422B',
+                },
+                ink: {
+                    primary: '#172122',
+                    secondary: '#263234',
+                    muted: '#3D4744',
+                    onDark: '#F3EDE0',
+                    onDarkMuted: '#C5CEC9',
                 },
             },
             fontFamily: {
-                sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            },
-            fontSize: {
-                'hero-fluid': 'clamp(2.75rem, 6.5vw, 6.25rem)',
-                'section-fluid': 'clamp(2rem, 4.5vw, 3.75rem)',
-                'project-fluid': 'clamp(1.75rem, 3.8vw, 3rem)',
-                'meta': ['0.75rem', { lineHeight: '1.2', letterSpacing: '0.18em' }],
-                'meta-sm': ['0.6875rem', { lineHeight: '1.2', letterSpacing: '0.2em' }],
-            },
-            letterSpacing: {
-                editorial: '0.18em',
-                'editorial-wide': '0.24em',
+                display: ['"Barlow Condensed"', 'system-ui', 'sans-serif'],
+                sans: ['"Source Sans 3"', 'system-ui', '-apple-system', 'sans-serif'],
+                mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
             },
             maxWidth: {
-                'editorial': '1320px',
+                shell: '1260px',
             },
-            spacing: {
-                'section-desktop': '140px',
-                'section-mobile': '80px',
+            keyframes: {
+                'modal-in': {
+                    '0%': { opacity: '0', transform: 'translateY(8px) scale(0.985)' },
+                    '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+                },
+            },
+            animation: {
+                'modal-in': 'modal-in 200ms cubic-bezier(0.16, 1, 0.3, 1)',
             },
         },
     },

@@ -1,134 +1,191 @@
-import { ArrowUpRight, Mail, Phone } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, Check, Copy, FileDown, Mail, MapPin, Phone } from 'lucide-react'
 
 function Contact() {
+    const [copied, setCopied] = useState(false)
+    const copyTimerRef = useRef(null)
+    const email = 'adarshakk1234@gmail.com'
+
+    useEffect(() => () => clearTimeout(copyTimerRef.current), [])
+
+    const handleCopy = async () => {
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(email)
+            } else {
+                const ta = document.createElement('textarea')
+                ta.value = email
+                ta.setAttribute('readonly', '')
+                ta.style.position = 'fixed'
+                ta.style.opacity = '0'
+                document.body.appendChild(ta)
+                ta.select()
+                const ok = document.execCommand('copy')
+                document.body.removeChild(ta)
+                if (!ok) return
+            }
+            setCopied(true)
+            clearTimeout(copyTimerRef.current)
+            copyTimerRef.current = setTimeout(() => setCopied(false), 2500)
+        } catch {
+            setCopied(false)
+        }
+    }
+
     return (
-        <section
-            id="contact"
-            className="py-24 md:py-40 bg-editorial-bg border-b border-editorial-border"
-        >
-            <div className="editorial-container">
-                <div className="max-w-4xl">
-                    {/* Section Label */}
-                    <span className="text-[11px] uppercase tracking-editorial text-editorial-muted font-medium block mb-6">
-                        START A CONVERSATION
-                    </span>
-
-                    {/* Prominent Editorial Headline */}
-                    <h2 className="text-section-fluid font-light text-editorial-text leading-[1.04] tracking-tight mb-8">
-                        Hire Me for Your Project
+        <section id="contact" className="relative py-20 md:py-28">
+            <div className="shell">
+                <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end border-b-[1.5px] border-carbon pb-6">
+                    <h2 className="font-display font-extrabold uppercase text-4xl sm:text-6xl tracking-[-0.02em] text-carbon leading-none">
+                        Hire Or Start A Contract
                     </h2>
-
-                    {/* Narrative Description */}
-                    <p className="text-lg md:text-xl text-editorial-muted font-normal leading-relaxed mb-16 max-w-2xl">
-                        I’m available for freelance, contract, and full time opportunities.
-                        If you’re looking for a developer who can take ownership and ship
-                        production ready systems, let’s talk.
+                    <p className="max-w-md text-sm sm:text-base text-ink-secondary font-medium leading-snug">
+                        Open to full-time software engineering roles, founding engineer positions, and technical builds.
                     </p>
                 </div>
 
-                {/* Large Editorial Contact Channels */}
-                <div className="divide-y divide-editorial-border border-t border-b border-editorial-border max-w-5xl">
-                    {/* Channel 1: Write Me */}
-                    <div className="py-10 md:py-14 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                        <div className="lg:col-span-3">
-                            <span className="text-xs uppercase tracking-editorial text-editorial-muted font-medium">
-                                WRITE ME
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    {/* Carbon Contact Board (8 cols) */}
+                    <div className="lg:col-span-8 carbon-plate p-6 sm:p-8 flex flex-col justify-between gap-6">
+                        <div className="flex items-center justify-between border-b border-ivory/20 pb-3">
+                            <span className="font-display text-lg font-bold uppercase tracking-wider text-bed-lit">
+                                Direct Dispatch Channels
+                            </span>
+                            <span className="font-mono text-xs text-ivory bg-bottle px-2.5 py-0.5 font-semibold">
+                                IMMEDIATE RESPONSE
                             </span>
                         </div>
-                        <div className="lg:col-span-7">
-                            <a
-                                href="mailto:adarshakk1234@gmail.com"
-                                className="text-2xl md:text-4xl font-light text-editorial-text hover:text-editorial-muted transition-colors tracking-tight break-all"
-                            >
-                                adarshakk1234@gmail.com
-                            </a>
-                        </div>
-                        <div className="lg:col-span-2 flex lg:justify-end">
-                            <a
-                                href="mailto:adarshakk1234@gmail.com"
-                                className="inline-flex items-center gap-2 text-xs uppercase tracking-editorial font-medium text-editorial-text bg-editorial-accent hover:bg-editorial-accent-hover px-5 py-3 transition-colors"
-                            >
-                                <span>Email</span>
-                                <Mail className="w-3.5 h-3.5" />
-                            </a>
-                        </div>
-                    </div>
 
-                    {/* Channel 2: Call Me */}
-                    <div className="py-10 md:py-14 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                        <div className="lg:col-span-3">
-                            <span className="text-xs uppercase tracking-editorial text-editorial-muted font-medium">
-                                CALL ME
+                        {/* Email Row */}
+                        <div className="space-y-2">
+                            <span className="font-mono text-[11px] uppercase tracking-wider text-ink-onDarkMuted block">
+                                Direct Email
                             </span>
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-ivory text-carbon border-[1.5px] border-carbon p-4">
+                                <a
+                                    href={`mailto:${email}`}
+                                    className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-carbon hover:text-vermilion transition-colors [overflow-wrap:anywhere]"
+                                >
+                                    {email}
+                                </a>
+                                <div className="flex items-center gap-2 self-start sm:self-auto flex-shrink-0">
+                                    <button
+                                        type="button"
+                                        onClick={handleCopy}
+                                        aria-live="polite"
+                                        className="inline-flex items-center gap-1.5 border-[1.5px] border-carbon bg-ivory-warm px-3.5 py-2 font-display text-xs font-bold uppercase tracking-wider text-carbon hover:bg-bed transition-colors cursor-pointer"
+                                    >
+                                        {copied ? <Check className="w-3.5 h-3.5 text-bottle" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
+                                        <span>{copied ? 'Copied' : 'Copy'}</span>
+                                    </button>
+                                    <a
+                                        href={`mailto:${email}`}
+                                        className="inline-flex items-center gap-1.5 bg-carbon px-4 py-2 font-display text-xs font-bold uppercase tracking-wider text-bed-lit hover:bg-carbon-slate transition-colors border-[1.5px] border-carbon"
+                                    >
+                                        <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                                        <span>Send Mail</span>
+                                    </a>
+                                </div>
+                            </div>
                         </div>
-                        <div className="lg:col-span-7">
-                            <a
-                                href="tel:+918050790981"
-                                className="text-2xl md:text-4xl font-light text-editorial-text hover:text-editorial-muted transition-colors tracking-tight"
-                            >
-                                +91 8050790981
-                            </a>
-                        </div>
-                        <div className="lg:col-span-2 flex lg:justify-end">
-                            <a
-                                href="tel:+918050790981"
-                                className="inline-flex items-center gap-2 text-xs uppercase tracking-editorial font-medium text-editorial-text border border-editorial-border hover:border-editorial-text px-5 py-3 transition-colors"
-                            >
-                                <span>Call</span>
-                                <Phone className="w-3.5 h-3.5" />
-                            </a>
-                        </div>
-                    </div>
 
-                    {/* Channel 3: Social & Profiles */}
-                    <div className="py-10 md:py-14 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                        <div className="lg:col-span-3">
-                            <span className="text-xs uppercase tracking-editorial text-editorial-muted font-medium">
-                                FIND ME
+                        {/* Phone Row */}
+                        <div className="space-y-2">
+                            <span className="font-mono text-[11px] uppercase tracking-wider text-ink-onDarkMuted block">
+                                Telephone / WhatsApp
                             </span>
-                            <span className="block text-[11px] text-editorial-muted mt-1">Bengaluru, India</span>
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-ivory text-carbon border-[1.5px] border-carbon p-4">
+                                <a
+                                    href="tel:+918050790981"
+                                    className="font-display text-2xl sm:text-3xl font-bold tracking-tight tabular-nums text-carbon hover:text-vermilion transition-colors"
+                                >
+                                    +91 8050790981
+                                </a>
+                                <a
+                                    href="tel:+918050790981"
+                                    className="inline-flex items-center gap-1.5 border-[1.5px] border-carbon bg-ivory-warm px-4 py-2 font-display text-xs font-bold uppercase tracking-wider text-carbon hover:bg-bed transition-colors self-start sm:self-auto"
+                                >
+                                    <Phone className="w-3.5 h-3.5 text-bottle" aria-hidden="true" />
+                                    <span>Call Direct</span>
+                                </a>
+                            </div>
                         </div>
-                        <div className="lg:col-span-9 flex flex-wrap items-center gap-6 md:gap-10">
+
+                        {/* External Profiles */}
+                        <div className="pt-3 border-t border-ivory/20 flex flex-wrap items-center gap-6 font-mono text-xs">
                             <a
                                 href="https://scritur.space"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="group inline-flex items-center gap-2 text-xl md:text-2xl font-light text-editorial-text hover:text-editorial-muted transition-colors"
+                                className="inline-flex items-center gap-1.5 text-bed-lit hover:underline"
                             >
                                 <span>scritur.space</span>
-                                <ArrowUpRight className="w-5 h-5 text-editorial-muted group-hover:text-editorial-text group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                             </a>
-
                             <a
                                 href="https://linkedin.com/in/adarshakk"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="group inline-flex items-center gap-2 text-xl md:text-2xl font-light text-editorial-text hover:text-editorial-muted transition-colors"
+                                className="inline-flex items-center gap-1.5 text-ivory hover:text-bed-lit transition-colors"
                             >
                                 <span>LinkedIn</span>
-                                <ArrowUpRight className="w-5 h-5 text-editorial-muted group-hover:text-editorial-text group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                             </a>
-
                             <a
                                 href="https://github.com/AdarshaAdi5379"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="group inline-flex items-center gap-2 text-xl md:text-2xl font-light text-editorial-text hover:text-editorial-muted transition-colors"
+                                className="inline-flex items-center gap-1.5 text-ivory hover:text-bed-lit transition-colors"
                             >
                                 <span>GitHub</span>
-                                <ArrowUpRight className="w-5 h-5 text-editorial-muted group-hover:text-editorial-text group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                            </a>
-
-                            <a
-                                href="/Adarsha_KK_Dev.pdf"
-                                download
-                                className="group inline-flex items-center gap-2 text-xl md:text-2xl font-light text-editorial-text hover:text-editorial-muted transition-colors"
-                            >
-                                <span>Resume</span>
-                                <ArrowUpRight className="w-5 h-5 text-editorial-muted group-hover:text-editorial-text group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                             </a>
                         </div>
                     </div>
+
+                    {/* Availability Notes Pane (4 cols) */}
+                    <aside className="lg:col-span-4 ivory-pane p-6 sm:p-8 flex flex-col justify-between gap-6">
+                        <div>
+                            <div className="flex items-center justify-between pb-3 border-b-[1.5px] border-carbon mb-5">
+                                <span className="font-display text-lg font-bold uppercase tracking-wider text-carbon">
+                                    Availability Notes
+                                </span>
+                                <span className="font-mono text-xs font-semibold bg-bottle text-ivory px-2 py-0.5">
+                                    OPEN
+                                </span>
+                            </div>
+
+                            <p className="text-sm sm:text-base text-ink-secondary leading-relaxed mb-6">
+                                Available for full-time software engineering roles across India and global remote teams, plus scoped technical contracts.
+                            </p>
+
+                            <ul className="space-y-3 border-t border-carbon/20 pt-4 font-mono text-xs text-carbon">
+                                <li className="flex items-center gap-2">
+                                    <MapPin className="w-3.5 h-3.5 text-vermilion flex-shrink-0" aria-hidden="true" />
+                                    <span>Bengaluru, Karnataka, India</span>
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <span className="w-2 h-2 bg-bottle flex-shrink-0" aria-hidden="true" />
+                                    <span>Immediate / Short Notice</span>
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <span className="w-2 h-2 bg-carbon flex-shrink-0" aria-hidden="true" />
+                                    <span>Full-Stack, Cloud &amp; Applied AI</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <a
+                            href="/Adarsha_.pdf"
+                            download
+                            className="rake-box inline-flex items-center justify-center w-full bg-carbon py-3.5 text-bed-lit hover:bg-carbon-slate transition-colors border-[1.5px] border-carbon"
+                        >
+                            <span className="rake-unskew inline-flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider">
+                                <FileDown className="w-4 h-4" aria-hidden="true" />
+                                <span>Download Resume (PDF)</span>
+                            </span>
+                        </a>
+                    </aside>
                 </div>
             </div>
         </section>

@@ -1,6 +1,6 @@
 import { ArrowUp, ArrowUpRight } from 'lucide-react'
 
-function Footer({ onOpenStory, onOpenInspector }) {
+function Footer({ onOpenStory, onOpenInspector, onOpenAssistant }) {
     const currentYear = new Date().getFullYear()
 
     const navLinks = [
@@ -112,6 +112,13 @@ function Footer({ onOpenStory, onOpenInspector }) {
                 <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-ink-onDarkMuted">
                     <p>© {currentYear} Adarsha K K · React, Vite &amp; Tailwind CSS.</p>
                     <div className="flex items-center gap-5">
+                        <button
+                            type="button"
+                            onClick={() => onOpenAssistant?.()}
+                            className="hover:text-bed-lit transition-colors cursor-pointer"
+                        >
+                            Ask AI
+                        </button>
                         <button
                             type="button"
                             onClick={() => onOpenInspector?.()}

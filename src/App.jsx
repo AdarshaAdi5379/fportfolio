@@ -16,10 +16,12 @@ import { resolveViewMode } from './utils/urlState'
 
 const PerformanceInspector = lazy(() => import('./components/PerformanceInspector'))
 const StoryMode = lazy(() => import('./components/StoryMode'))
+const PortfolioAssistant = lazy(() => import('./components/PortfolioAssistant'))
 
 function App() {
     const [activeMode, setActiveMode] = useState('site')
     const [inspectorOpen, setInspectorOpen] = useState(false)
+    const [assistantOpen, setAssistantOpen] = useState(false)
     const [soundEnabled, setSoundEnabled] = useState(false)
     const lenisRef = useRef(null)
 
@@ -104,17 +106,21 @@ function App() {
                 <Navigation onOpenStory={() => handleModeChange('story')} />
 
                 <main id="main-content" className="relative">
-                    <Hero onOpenStory={() => handleModeChange('story')} />
+                    <Hero
+                        onOpenStory={() => handleModeChange('story')}
+                        onOpenAssistant={() => setAssistantOpen(true)}
+                    />
                     <Projects />
                     <Experience />
                     <Capabilities />
                     <RecentWork />
-                    <Contact />
+                    <Contact onOpenAssistant={() => setAssistantOpen(true)} />
                 </main>
 
                 <Footer
                     onOpenStory={() => handleModeChange('story')}
                     onOpenInspector={() => setInspectorOpen(true)}
+                    onOpenAssistant={() => setAssistantOpen(true)}
                 />
             </div>
 
@@ -122,6 +128,7 @@ function App() {
                 activeMode={activeMode}
                 setActiveMode={handleModeChange}
                 onOpenInspector={() => setInspectorOpen(true)}
+                onOpenAssistant={() => setAssistantOpen(true)}
                 soundEnabled={soundEnabled}
                 toggleSound={toggleSound}
             />
@@ -131,6 +138,15 @@ function App() {
                     <PerformanceInspector
                         isOpen={inspectorOpen}
                         onClose={() => setInspectorOpen(false)}
+                    />
+                </Suspense>
+            )}
+
+            {assistantOpen && (
+                <Suspense fallback={null}>
+                    <PortfolioAssistant
+                        isOpen={assistantOpen}
+                        onClose={() => setAssistantOpen(false)}
                     />
                 </Suspense>
             )}

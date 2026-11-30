@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Check, Copy, FileDown, Mail, MapPin, Phone } from 'lucide-react'
+import { ArrowUpRight, Check, Copy, FileDown, Mail, MapPin, MessageSquare, Phone } from 'lucide-react'
 
-function Contact() {
+function Contact({ onOpenAssistant }) {
     const [copied, setCopied] = useState(false)
     const copyTimerRef = useRef(null)
     const email = 'adarshakk1234@gmail.com'
@@ -47,13 +47,23 @@ function Contact() {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                     {/* Carbon Contact Board (8 cols) */}
                     <div className="lg:col-span-8 carbon-plate p-6 sm:p-8 flex flex-col justify-between gap-6">
-                        <div className="flex items-center justify-between border-b border-ivory/20 pb-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ivory/20 pb-3">
                             <span className="font-display text-lg font-bold uppercase tracking-wider text-bed-lit">
                                 Direct Dispatch Channels
                             </span>
-                            <span className="font-mono text-xs text-ivory bg-bottle px-2.5 py-0.5 font-semibold">
-                                IMMEDIATE RESPONSE
-                            </span>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => onOpenAssistant?.()}
+                                    className="inline-flex items-center gap-1.5 font-mono text-xs bg-carbon-slate text-bed-lit hover:bg-bed hover:text-carbon px-2.5 py-0.5 font-semibold transition-colors cursor-pointer"
+                                >
+                                    <MessageSquare className="w-3 h-3" aria-hidden="true" />
+                                    <span>ASK AI</span>
+                                </button>
+                                <span className="font-mono text-xs text-ivory bg-bottle px-2.5 py-0.5 font-semibold">
+                                    IMMEDIATE RESPONSE
+                                </span>
+                            </div>
                         </div>
 
                         {/* Email Row */}

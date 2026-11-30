@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { ArrowDownRight, ArrowUpRight, FileDown, Github, Linkedin, Mail, ShieldCheck, Server, Cpu, Layers } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, FileDown, Github, Linkedin, Mail, MessageSquare, ShieldCheck, Server, Cpu, Layers } from 'lucide-react'
 
-function Hero({ onOpenStory }) {
+function Hero({ onOpenStory, onOpenAssistant }) {
     const [blrTime, setBlrTime] = useState('')
 
     useEffect(() => {
@@ -260,14 +260,24 @@ function Hero({ onOpenStory }) {
 
                                 <div className="mt-3 pt-3 border-t border-ivory/20 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-ink-onDarkMuted">
                                     <span>CLICK ANY ROW FOR ARCHITECTURAL SPEC</span>
-                                    <button
-                                        type="button"
-                                        onClick={() => onOpenStory?.()}
-                                        className="inline-flex items-center gap-1 text-bed-lit hover:underline cursor-pointer"
-                                    >
-                                        <span>3D ARCHIVE</span>
-                                        <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
-                                    </button>
+                                    <div className="flex items-center gap-4">
+                                        <button
+                                            type="button"
+                                            onClick={() => onOpenAssistant?.()}
+                                            className="inline-flex items-center gap-1 text-bed-lit hover:underline cursor-pointer"
+                                        >
+                                            <MessageSquare className="w-3 h-3" aria-hidden="true" />
+                                            <span>ASK AI</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => onOpenStory?.()}
+                                            className="inline-flex items-center gap-1 text-bed-lit hover:underline cursor-pointer"
+                                        >
+                                            <span>3D ARCHIVE</span>
+                                            <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>

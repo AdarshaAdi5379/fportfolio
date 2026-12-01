@@ -1,4 +1,5 @@
-import { PORTFOLIO_SYSTEM_PROMPT } from './_portfolioContext.js'
+import { buildPortfolioSystemPrompt } from './_portfolioContext.js'
+import { retrieveKnowledge } from './_rag.js'
 
 const MAX_MESSAGES = 10
 const MAX_INPUT_CHARS = 500
@@ -38,6 +39,7 @@ export function buildProviderChain(env = {}) {
             apiKey: env.GROQ_API_KEY,
             model: env.GROQ_MODEL || 'qwen/qwen3.8-27b',
             headers: {},
+            extraBody: {},
         })
     }
     if (env.OPENROUTER_API_KEY) {
@@ -49,6 +51,9 @@ export function buildProviderChain(env = {}) {
             headers: {
                 'HTTP-Referer': 'https://adarsha-kk-port.vercel.app',
                 'X-Title': 'Adarsha K K Portfolio',
+            },
+            extraBody: {
+                reasoning: { enabled: false },
             },
         })
     }
@@ -66,7 +71,9 @@ export async function openProviderStream({ messages, env = {}, fetchImpl = fetch
         }
     }
 
-    const payloadMessages = [{ role: 'system', content: PORTFOLIO_SYSTEM_PROMPT }, ...messages]
+    const retrievedChunks = retrieveKnowledge(messages, { topK: 3 })
+    const systemPrompt = buildPortfolioSystemPrompt(retrievedChunks)
+    const payloadMessages = [{ role: 'system', content: systemPrompt }, ...messages]
     let lastError = 'All upstream AI providers failed.'
 
     for (const provider of chain) {
@@ -84,8 +91,9 @@ export async function openProviderStream({ messages, env = {}, fetchImpl = fetch
                     model: provider.model,
                     messages: payloadMessages,
                     stream: true,
-                    temperature: 0.3,
-                    max_tokens: 450,
+                    temperature: 0.35,
+                    max_tokens: 900,
+                    ...provider.extraBody,
                 }),
                 signal: controller.signal,
             })
@@ -96,7 +104,13 @@ export async function openProviderStream({ messages, env = {}, fetchImpl = fetch
                 continue
             }
 
-            return { ok: true, provider: provider.id, model: provider.model, response }
+            return {
+                ok: true,
+                provider: provider.id,
+                model: provider.model,
+                retrievedIds: retrievedChunks.map((c) => c.id),
+                response,
+            }
         } catch (err) {
             clearTimeout(timer)
             lastError = `${provider.id} request failed (${err?.name === 'AbortError' ? 'timeout' : 'network'})`
@@ -107,7 +121,7 @@ export async function openProviderStream({ messages, env = {}, fetchImpl = fetch
         ok: false,
         status: 502,
         code: 'UPSTREAM_UNAVAILABLE',
-        error: `Could not reach Groq or OpenRouter right now (${lastError}).`,
+        error: 'AI assistant is temporarily unavailable right now. Please try again or reach Adarsha at adarshakk1234@gmail.com.',
     }
 }
 
@@ -127,4 +141,74 @@ export function extractDeltaFromSseLine(line) {
         // Ignore partial or non-JSON SSE lines
     }
     return { type: 'ignore' }
+}
+
+/**
+ * Strips `<think>...</think>` blocks safely across streaming token chunks.
+ */
+export function createThinkTagStripper() {
+    let buffer = ''
+    let insideThink = false
+    const OPEN_TAG = '<think>'
+    const CLOSE_TAG = '</think>'
+
+    const longestTagSuffix = (text, tag) => {
+        const maxCheck = Math.min(text.length, tag.length - 1)
+        for (let len = maxCheck; len > 0; len--) {
+            if (text.endsWith(tag.slice(0, len))) return len
+        }
+        return 0
+    }
+
+    return {
+        push(chunk) {
+            if (!chunk) return ''
+            buffer += chunk
+            let output = ''
+
+            while (buffer.length > 0) {
+                if (insideThink) {
+                    const closeIdx = buffer.indexOf(CLOSE_TAG)
+                    if (closeIdx !== -1) {
+                        buffer = buffer.slice(closeIdx + CLOSE_TAG.length).replace(/^\s+/, '')
+                        insideThink = false
+                        continue
+                    }
+                    const keep = longestTagSuffix(buffer, CLOSE_TAG)
+                    buffer = keep > 0 ? buffer.slice(-keep) : ''
+                    break
+                }
+
+                const openIdx = buffer.indexOf(OPEN_TAG)
+                if (openIdx !== -1) {
+                    output += buffer.slice(0, openIdx)
+                    buffer = buffer.slice(openIdx + OPEN_TAG.length)
+                    insideThink = true
+                    continue
+                }
+
+                const keep = longestTagSuffix(buffer, OPEN_TAG)
+                if (keep > 0) {
+                    output += buffer.slice(0, -keep)
+                    buffer = buffer.slice(-keep)
+                } else {
+                    output += buffer
+                    buffer = ''
+                }
+                break
+            }
+
+            return output
+        },
+        flush() {
+            if (insideThink) {
+                buffer = ''
+                insideThink = false
+                return ''
+            }
+            const rest = buffer
+            buffer = ''
+            return rest
+        },
+    }
 }

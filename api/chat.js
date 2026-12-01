@@ -1,4 +1,9 @@
-import { extractDeltaFromSseLine, openProviderStream, validateMessages } from './_chatCore.js'
+import {
+    createThinkTagStripper,
+    extractDeltaFromSseLine,
+    openProviderStream,
+    validateMessages,
+} from './_chatCore.js'
 
 // Best-effort per-instance rate limit (Vercel serverless instances are ephemeral)
 const WINDOW_MS = 60_000
@@ -89,12 +94,28 @@ export default async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-cache, no-transform')
     res.setHeader('Connection', 'keep-alive')
 
-    res.write(`data: ${JSON.stringify({ meta: { provider: upstream.provider, model: upstream.model } })}\n\n`)
+    res.write(
+        `data: ${JSON.stringify({
+            meta: {
+                status: 'ok',
+            },
+        })}\n\n`
+    )
 
     const reader = upstream.response.body.getReader()
     const decoder = new TextDecoder()
+    const thinkStripper = createThinkTagStripper()
     let buffer = ''
     let sentDone = false
+    let emittedChars = 0
+
+    const emitDelta = (rawDelta) => {
+        const cleaned = thinkStripper.push(rawDelta)
+        if (cleaned) {
+            emittedChars += cleaned.length
+            res.write(`data: ${JSON.stringify({ delta: cleaned })}\n\n`)
+        }
+    }
 
     try {
         while (true) {
@@ -107,8 +128,18 @@ export default async function handler(req, res) {
             for (const line of lines) {
                 const parsed = extractDeltaFromSseLine(line)
                 if (parsed.type === 'delta') {
-                    res.write(`data: ${JSON.stringify({ delta: parsed.delta })}\n\n`)
+                    emitDelta(parsed.delta)
                 } else if (parsed.type === 'done' && !sentDone) {
+                    const tail = thinkStripper.flush()
+                    if (tail) {
+                        emittedChars += tail.length
+                        res.write(`data: ${JSON.stringify({ delta: tail })}\n\n`)
+                    }
+                    if (emittedChars === 0) {
+                        res.write(
+                            `data: ${JSON.stringify({ error: 'Upstream model returned an empty reply. Please try again or contact Adarsha directly.' })}\n\n`
+                        )
+                    }
                     sentDone = true
                     res.write('data: [DONE]\n\n')
                 }
@@ -117,10 +148,20 @@ export default async function handler(req, res) {
         if (buffer) {
             const parsed = extractDeltaFromSseLine(buffer)
             if (parsed.type === 'delta') {
-                res.write(`data: ${JSON.stringify({ delta: parsed.delta })}\n\n`)
+                emitDelta(parsed.delta)
             }
         }
         if (!sentDone) {
+            const tail = thinkStripper.flush()
+            if (tail) {
+                emittedChars += tail.length
+                res.write(`data: ${JSON.stringify({ delta: tail })}\n\n`)
+            }
+            if (emittedChars === 0) {
+                res.write(
+                    `data: ${JSON.stringify({ error: 'Upstream model returned an empty reply. Please try again or contact Adarsha directly.' })}\n\n`
+                )
+            }
             res.write('data: [DONE]\n\n')
         }
     } finally {

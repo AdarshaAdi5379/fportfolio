@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { MessageSquare } from 'lucide-react'
 import Lenis from 'lenis'
 
 import Navigation from './components/Navigation'
@@ -22,8 +23,14 @@ function App() {
     const [activeMode, setActiveMode] = useState('site')
     const [inspectorOpen, setInspectorOpen] = useState(false)
     const [assistantOpen, setAssistantOpen] = useState(false)
+    const [hasOpenedAssistant, setHasOpenedAssistant] = useState(false)
     const [soundEnabled, setSoundEnabled] = useState(false)
     const lenisRef = useRef(null)
+
+    const openAssistant = useCallback(() => {
+        setHasOpenedAssistant(true)
+        setAssistantOpen(true)
+    }, [])
 
     useEffect(() => {
         const checkMode = () => {
@@ -108,19 +115,19 @@ function App() {
                 <main id="main-content" className="relative">
                     <Hero
                         onOpenStory={() => handleModeChange('story')}
-                        onOpenAssistant={() => setAssistantOpen(true)}
+                        onOpenAssistant={openAssistant}
                     />
                     <Projects />
                     <Experience />
                     <Capabilities />
                     <RecentWork />
-                    <Contact onOpenAssistant={() => setAssistantOpen(true)} />
+                    <Contact onOpenAssistant={openAssistant} />
                 </main>
 
                 <Footer
                     onOpenStory={() => handleModeChange('story')}
                     onOpenInspector={() => setInspectorOpen(true)}
-                    onOpenAssistant={() => setAssistantOpen(true)}
+                    onOpenAssistant={openAssistant}
                 />
             </div>
 
@@ -128,10 +135,23 @@ function App() {
                 activeMode={activeMode}
                 setActiveMode={handleModeChange}
                 onOpenInspector={() => setInspectorOpen(true)}
-                onOpenAssistant={() => setAssistantOpen(true)}
                 soundEnabled={soundEnabled}
                 toggleSound={toggleSound}
             />
+
+            {!assistantOpen && !storyOpen && (
+                <button
+                    type="button"
+                    onClick={openAssistant}
+                    aria-label="Open Ask AI assistant"
+                    className="fixed bottom-[max(4.5rem,calc(env(safe-area-inset-bottom)+4rem))] right-4 sm:bottom-5 sm:right-5 z-40 inline-flex items-center gap-2 border-[1.5px] border-carbon bg-carbon px-4 py-2.5 text-bed-lit hover:bg-carbon-slate transition-colors cursor-pointer"
+                >
+                    <MessageSquare className="w-4 h-4" aria-hidden="true" />
+                    <span className="font-display text-sm font-bold uppercase tracking-wider">
+                        Ask AI
+                    </span>
+                </button>
+            )}
 
             {inspectorOpen && (
                 <Suspense fallback={null}>
@@ -142,7 +162,7 @@ function App() {
                 </Suspense>
             )}
 
-            {assistantOpen && (
+            {hasOpenedAssistant && (
                 <Suspense fallback={null}>
                     <PortfolioAssistant
                         isOpen={assistantOpen}

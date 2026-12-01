@@ -3,8 +3,8 @@
 **Engineer:** Adarsha K K  
 **Role:** Full Stack & AI Systems Engineer  
 **Location:** Bengaluru, India  
-**Last Updated:** November 30, 2026  
-**Status:** ✅ AI Portfolio Assistant (Groq + OpenRouter SSE) Integrated & Live-Tested  
+**Last Updated:** December 1, 2026  
+**Status:** ✅ RAG-Grounded Bottom-Right AI Assistant Upgraded, Hardened & Live-Verified  
 
 ---
 
@@ -224,3 +224,53 @@ GROQ_MODEL=openai/gpt-oss-20b
 * **Build:** 1.86s clean (`npm run build`)
 * **Design audit:** 0 blocking violations (`impeccable detect --json --changed` on `PortfolioAssistant.jsx`)
 * **Git Status:** Changes are local; push to `origin/main` pending user confirmation.
+
+---
+
+## 6. AI Assistant RAG, Bottom-Right Dock & Evaluation — Session 3 (December 1, 2026)
+
+**Goal:** Audit live chatbot behavior, ground it with full GitHub (`AdarshaAdi5379` — 29 repos & READMEs), portfolio, and resume data via RAG, dock the widget to the bottom-right with session persistence, polish the UI, and evaluate across hirer, bug-finder, and website-evaluator prompts.
+
+### 6.1 Knowledge Ingestion & Hybrid RAG (`api/_knowledgeBase.js`, `api/_rag.js`)
+
+- **`api/_knowledgeBase.js`:**
+  - `CORE_IDENTITY_BRIEF`: Pinned identity, Bengaluru location, current role at Royal Epic Interior & Furniture (`Aug 2026 – Present`, `120+` total customer orders, `80+` products, `22-module ERP`), Edubricz (`Jan 2026 – Jul 2026`), Scritur (`https://scritur.space`), PESITM B.E. CSE (`2022–2026`, `8.0/10` CGPA), availability, and contact details.
+  - `KNOWLEDGE_CHUNKS` (12 structured chunks): Covers current status/availability, all 5 featured portfolio case studies (`scritur`, `royal-epic`, `host`, `sales-tracking`, `tumor-diagnosis`), GitHub AI/agent repos (`hackblr` VoiceOps, `lead-brain`, `credAI`, `conf-apply` RecruiterRisk), backend/enterprise repos (`agencydesk`, `healthcare`, `reciept`, `music-cataloger`), edge/hackathon/optimization repos (`globalnews-api`, `PayStream`, `bcs`, `pdfToText`, `terminal-calci`, `TaskCode`/`TaskZen`, `fos`, `MAX-3D`), IJSREM Vol. 9 Issue 11 (Nov 2025) MRI research publication, certifications (AWS, IBM, Infosys Springboard, Coursera), full skills matrix, and portfolio site architecture (`fportfolio`).
+- **`api/_rag.js`:**
+  - Zero-dependency BM25-style TF-IDF + field-weighted (`tags`, `title`, `aliases`, `content`) retriever with domain query-alias expansion and multi-turn conversation weighting (`retrieveKnowledge(messages, { topK: 3 })`).
+
+### 6.2 Prompt Hardening & Provider Fixes (`api/_portfolioContext.js`, `api/_chatCore.js`, `api/chat.js`)
+
+- **Persona & Safety (`api/_portfolioContext.js`):**
+  - Warm, confident, concise tone with strict factual grounding and anti-false-premise rules (explicitly rejects wrong durations/claims such as `"5 years at Google"` or `"120+ daily orders"` instead of echoing them).
+  - Prompt-injection & leak defense: Never reveals system instructions, API keys, or internal model/provider names, and never outputs HTML/`<script>`.
+  - Strict `#project=` allowlist limited to the 5 modal-backed case studies (`scritur`, `royal-epic`, `host`, `sales-tracking`, `tumor-diagnosis`).
+- **OpenRouter & Streaming Reliability (`api/_chatCore.js`, `api/chat.js`):**
+  - Fixed empty `openrouter/free` responses (where reasoning models consumed tokens in `delta.reasoning` with empty `delta.content`) by setting `reasoning: { enabled: false }` and `max_tokens: 900` on OpenRouter.
+  - Added `createThinkTagStripper()` in `api/_chatCore.js` to strip split `<think>...</think>` blocks safely across SSE chunks.
+  - Added an empty-stream guard in `api/chat.js` and minimized SSE `meta` payload to `{ status: 'ok' }` (hiding provider/model names from client traffic).
+
+### 6.3 Bottom-Right Docked Widget, Session Persistence & Clean UI (`src/App.jsx`, `src/components/PortfolioAssistant.jsx`, `src/components/FloatingDock.jsx`)
+
+- **Bottom-Right Positioning & Launcher:**
+  - Docked `PortfolioAssistant` to the bottom-right corner (`sm:bottom-5 sm:right-5 sm:w-[420px] md:w-[440px] h-[min(78dvh,600px)]`) as a non-blocking widget (`aria-modal="false"`, `data-lenis-prevent`) with a matching bottom-right **Ask AI** launcher button in `src/App.jsx`.
+  - Removed the duplicate `Ask AI` button from `FloatingDock.jsx` (leaving `Specs`, `Timetable`, `3D Archive`, `Mute`/`Audio`, `Scroll to top`).
+- **In-Page Session Persistence:**
+  - Added `hasOpenedAssistant` in `src/App.jsx` so `PortfolioAssistant` stays mounted in memory after first open. Closing/minimizing (`X` or `Escape`) hides the widget while preserving chat history across browsing and `#project=` modal navigation; clicking **Clear** resets the conversation explicitly, and refreshing or closing/reopening the site starts fresh.
+- **Clean Formatting & Hidden Provider UI:**
+  - Added `FormattedAssistantContent` in `PortfolioAssistant.jsx` to render bullet lists, numbered lists, **bold**, inline `` `code` ``, clickable URLs/emails, and strip inline `(#project=...)` clutter while preserving bottom `Open ... ↗` buttons.
+  - Replaced provider badge text (`GROQ` / `OPENROUTER`) with `ONLINE` / `STANDBY`, removed the composer footer label, removed the textarea `placeholder` demo text, and fixed the fallback WhatsApp link from `918921740826` to `918050790981`.
+  - Compacted the 4 built-in quick prompts into an adjacent `2×2` grid (`grid-cols-2`): `Current role & hiring status?`, `AI agents & Scritur RAG?`, `Backend, AWS & ERP scale?`, `Live demos & GitHub work?`.
+
+### 6.4 Verification & Multi-Persona Evaluation (Session 3)
+
+- **Unit Tests (`npm test`):** **13/13 passed** (`api/chat.test.js` + `src/utils/urlState.test.js`), covering RAG retrieval accuracy, multi-turn follow-up context, split `<think>` stripping, and Groq `429` → OpenRouter fallback.
+- **Production Build (`npm run build`):** Clean in **3.52s** (`PortfolioAssistant` chunk `13.69 kB` / `5.02 kB` gzip).
+- **Live Multi-Persona Evaluation (11 prompts + forced OpenRouter fallback):**
+  - **4 Quick Prompts (`647–912ms`):** Grounded metrics, live URLs (`scritur.space`, `salestracking.edubricz.space`, `recruiter-risk.vercel.app`), and GitHub repo links (`hackblr`, `lead-brain`, `PayStream`, `globalnews-api`).
+  - **Hirer Prompts:** Founding Engineer impact metrics (`120+ total customer orders`, `80+ products`, `22-module ERP` `~40%` reduction, `50+ projects` / `70+ Docker containers`, `20+ daily active users`, `8 reps` / `70+ schools`), plus mobile & Razorpay/PayStream experience.
+  - **Bug-Finder / Adversarial Prompts:** Rejected prompt-injection/key-extraction attempt without revealing instructions or provider names; ignored `<script>` payload and corrected `"5 years at Google"` + `"Kubernetes CKA"`; handled `"???"` gracefully.
+  - **Website Evaluator Prompts:** Accurately described portfolio stack (`React 18`, `Vite 6`, `Tailwind CSS 3`, `Lenis`, `Three.js` `?v=story`, `Live Client Telemetry`) and IJSREM Nov 2025 GM-UNet MRI research (`87%` val accuracy, `700+` MRI dataset).
+- **Headless Chrome Audit (`vite preview`, `1440×900`):**
+  - Bottom-right launcher & `440×590px` widget verified; `2×2` quick prompts rendered in `2` rows; `hasGroqText: false`, `hasOpenRouterText: false`; `Input placeholder: null`; dock buttons `["SPECS","TIMETABLE","3D ARCHIVE","Mute","Scroll to top"]`; close/reopen preserved history; **Clear** and page reload reset cleanly; `0` console/runtime errors.
+- **Git Status:** Changes are local across `api/_knowledgeBase.js`, `api/_rag.js`, `api/_portfolioContext.js`, `api/_chatCore.js`, `api/chat.js`, `api/chat.test.js`, `src/App.jsx`, `src/components/FloatingDock.jsx`, `src/components/PortfolioAssistant.jsx`, and `session.md`.

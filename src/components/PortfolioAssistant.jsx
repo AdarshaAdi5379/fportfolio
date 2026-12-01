@@ -12,10 +12,10 @@ import {
 } from 'lucide-react'
 
 const QUICK_PROMPTS = [
-    'Which AI agent systems has Adarsha built?',
-    'Tell me about Scritur and its architecture',
-    'What is his backend & database experience?',
-    'Is he open to full-time or contract roles?',
+    'Current role & hiring status?',
+    'AI agents & Scritur RAG?',
+    'Backend, AWS & ERP scale?',
+    'Live demos & GitHub work?',
 ]
 
 const PROJECT_LABELS = {
@@ -30,10 +30,163 @@ const INITIAL_ASSISTANT_MESSAGE = {
     id: 'welcome',
     role: 'assistant',
     content:
-        'Ask about Adarsha K K’s production systems, LLM workflows, backend engineering, or availability for full-time and contract roles.',
+        'Hi! Ask me about Adarsha K K — his current role at Royal Epic, Scritur AI, VoiceOps & GitHub builds, AWS/Docker systems, or hiring availability.',
 }
 
 const MAX_INPUT_CHARS = 500
+
+function cleanInlineProjectTags(text) {
+    return text
+        .replace(/\s*\(#project=[a-z0-9-]+\)/gi, '')
+        .replace(/\s*#project=[a-z0-9-]+/gi, '')
+}
+
+function renderInlineTokens(text) {
+    const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^)]+\)|https?:\/\/[^\s),]+|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g
+    const parts = text.split(tokenRegex)
+
+    return parts.map((part, idx) => {
+        if (!part) return null
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+            return (
+                <strong key={idx} className="font-semibold text-carbon">
+                    {part.slice(2, -2)}
+                </strong>
+            )
+        }
+        if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+            return (
+                <code
+                    key={idx}
+                    className="font-mono text-[12px] bg-ivory px-1.5 py-0.5 border border-carbon/20 text-carbon"
+                >
+                    {part.slice(1, -1)}
+                </code>
+            )
+        }
+        const mdLink = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/)
+        if (mdLink) {
+            return (
+                <a
+                    key={idx}
+                    href={mdLink[2]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline font-medium text-vermilion hover:text-carbon"
+                >
+                    {mdLink[1]}
+                </a>
+            )
+        }
+        if (/^https?:\/\//.test(part)) {
+            const cleanUrl = part.replace(/[.,;:!?]+$/, '')
+            const trailing = part.slice(cleanUrl.length)
+            return (
+                <span key={idx}>
+                    <a
+                        href={cleanUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline font-mono text-xs text-vermilion hover:text-carbon break-all"
+                    >
+                        {cleanUrl.replace(/^https?:\/\//, '')}
+                    </a>
+                    {trailing}
+                </span>
+            )
+        }
+        if (/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(part)) {
+            return (
+                <a
+                    key={idx}
+                    href={`mailto:${part}`}
+                    className="underline font-medium text-vermilion hover:text-carbon"
+                >
+                    {part}
+                </a>
+            )
+        }
+        return <span key={idx}>{part}</span>
+    })
+}
+
+function FormattedAssistantContent({ content, isStreaming }) {
+    if (!content) {
+        return <span>{isStreaming ? 'Thinking...' : ''}</span>
+    }
+
+    const cleaned = cleanInlineProjectTags(content)
+    const lines = cleaned.split(/\r?\n/)
+    const blocks = []
+    let listItems = []
+    let listType = null
+
+    const flushList = () => {
+        if (listItems.length > 0) {
+            blocks.push({ type: listType, items: listItems })
+            listItems = []
+            listType = null
+        }
+    }
+
+    for (const rawLine of lines) {
+        const trimmed = rawLine.trim()
+        if (!trimmed) {
+            flushList()
+            continue
+        }
+        const bulletMatch = trimmed.match(/^[-*•]\s+(.+)$/)
+        const orderedMatch = trimmed.match(/^\d+\.\s+(.+)$/)
+        if (bulletMatch) {
+            if (listType && listType !== 'ul') flushList()
+            listType = 'ul'
+            listItems.push(bulletMatch[1])
+        } else if (orderedMatch) {
+            if (listType && listType !== 'ol') flushList()
+            listType = 'ol'
+            listItems.push(orderedMatch[1])
+        } else {
+            flushList()
+            const headingClean = trimmed.replace(/^#{1,4}\s+/, '')
+            blocks.push({ type: 'p', text: headingClean })
+        }
+    }
+    flushList()
+
+    return (
+        <div className="space-y-2.5">
+            {blocks.map((block, idx) => {
+                if (block.type === 'ul') {
+                    return (
+                        <ul key={idx} className="space-y-1.5 pl-1">
+                            {block.items.map((item, itemIdx) => (
+                                <li key={itemIdx} className="flex items-start gap-2">
+                                    <span className="mt-2 h-1.5 w-1.5 bg-bottle shrink-0" aria-hidden="true" />
+                                    <span>{renderInlineTokens(item)}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    )
+                }
+                if (block.type === 'ol') {
+                    return (
+                        <ol key={idx} className="space-y-1.5 pl-1">
+                            {block.items.map((item, itemIdx) => (
+                                <li key={itemIdx} className="flex items-start gap-2">
+                                    <span className="font-mono text-xs font-semibold text-vermilion mt-0.5 shrink-0 tabular-nums">
+                                        {itemIdx + 1}.
+                                    </span>
+                                    <span>{renderInlineTokens(item)}</span>
+                                </li>
+                            ))}
+                        </ol>
+                    )
+                }
+                return <p key={idx}>{renderInlineTokens(block.text)}</p>
+            })}
+        </div>
+    )
+}
 
 function extractProjectRefs(text) {
     if (typeof text !== 'string' || !text) return []
@@ -54,7 +207,6 @@ function PortfolioAssistant({ isOpen, onClose }) {
     const [messages, setMessages] = useState([INITIAL_ASSISTANT_MESSAGE])
     const [input, setInput] = useState('')
     const [isStreaming, setIsStreaming] = useState(false)
-    const [providerMeta, setProviderMeta] = useState(null)
     const [statusNotice, setStatusNotice] = useState(null)
 
     const modalRef = useRef(null)
@@ -73,16 +225,22 @@ function PortfolioAssistant({ isOpen, onClose }) {
     }, [])
 
     const handleClose = useCallback(() => {
-        stopStreaming()
         onClose?.()
-    }, [onClose, stopStreaming])
+    }, [onClose])
+
+    useEffect(() => {
+        return () => {
+            if (abortControllerRef.current) {
+                abortControllerRef.current.abort()
+                abortControllerRef.current = null
+            }
+        }
+    }, [])
 
     useEffect(() => {
         if (!isOpen) return undefined
 
         previousFocusRef.current = document.activeElement
-        const previousOverflow = document.body.style.overflow
-        document.body.style.overflow = 'hidden'
 
         const focusTimer = setTimeout(() => {
             inputRef.current?.focus()
@@ -92,24 +250,6 @@ function PortfolioAssistant({ isOpen, onClose }) {
             if (event.key === 'Escape') {
                 event.preventDefault()
                 handleClose()
-                return
-            }
-
-            if (event.key !== 'Tab' || !modalRef.current) return
-
-            const focusable = modalRef.current.querySelectorAll(
-                'button:not([disabled]), a[href], textarea:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
-            )
-            if (!focusable.length) return
-
-            const first = focusable[0]
-            const last = focusable[focusable.length - 1]
-            if (event.shiftKey && document.activeElement === first) {
-                event.preventDefault()
-                last.focus()
-            } else if (!event.shiftKey && document.activeElement === last) {
-                event.preventDefault()
-                first.focus()
             }
         }
 
@@ -117,7 +257,6 @@ function PortfolioAssistant({ isOpen, onClose }) {
         return () => {
             clearTimeout(focusTimer)
             window.removeEventListener('keydown', handleKeyDown)
-            document.body.style.overflow = previousOverflow
             if (
                 previousFocusRef.current &&
                 typeof previousFocusRef.current.focus === 'function'
@@ -128,14 +267,14 @@ function PortfolioAssistant({ isOpen, onClose }) {
     }, [isOpen, handleClose])
 
     useEffect(() => {
+        if (!isOpen) return
         messagesEndRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' })
-    }, [messages, statusNotice, isStreaming])
+    }, [isOpen, messages, statusNotice, isStreaming])
 
     const handleReset = () => {
         stopStreaming()
         setMessages([INITIAL_ASSISTANT_MESSAGE])
         setStatusNotice(null)
-        setProviderMeta(null)
         setInput('')
         inputRef.current?.focus()
     }
@@ -225,9 +364,7 @@ function PortfolioAssistant({ isOpen, onClose }) {
 
                     try {
                         const parsed = JSON.parse(payload)
-                        if (parsed.meta) {
-                            setProviderMeta(parsed.meta)
-                        } else if (typeof parsed.delta === 'string') {
+                        if (typeof parsed.delta === 'string') {
                             setMessages((prev) =>
                                 prev.map((msg) =>
                                     msg.id === assistantId
@@ -236,6 +373,9 @@ function PortfolioAssistant({ isOpen, onClose }) {
                                 )
                             )
                         } else if (parsed.error) {
+                            setMessages((prev) =>
+                                prev.filter((msg) => msg.id !== assistantId || msg.content.trim().length > 0)
+                            )
                             setStatusNotice({
                                 code: 'STREAM_INTERRUPTED',
                                 message: parsed.error,
@@ -270,80 +410,73 @@ function PortfolioAssistant({ isOpen, onClose }) {
     if (!isOpen) return null
 
     const statusBadgeText =
-        statusNotice?.code === 'NO_API_KEYS'
-            ? 'STANDBY'
-            : providerMeta?.provider
-              ? `${providerMeta.provider.toUpperCase()}`
-              : 'GROQ · OPENROUTER'
+        statusNotice?.code === 'NO_API_KEYS' ? 'STANDBY' : 'ONLINE'
 
     return createPortal(
         <div
-            className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6 bg-carbon/80"
+            ref={modalRef}
+            role="dialog"
+            aria-modal="false"
+            aria-labelledby="portfolio-assistant-title"
             data-lenis-prevent
-            onClick={(event) => {
-                if (event.target === event.currentTarget) handleClose()
-            }}
+            className="fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-5 sm:right-5 z-[55] w-auto sm:w-[420px] md:w-[440px] h-[min(78dvh,600px)] bg-ivory border-2 border-carbon flex flex-col animate-modal-in overflow-hidden"
         >
-            <div
-                ref={modalRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="portfolio-assistant-title"
-                className="relative w-full max-w-2xl h-[85vh] max-h-[720px] bg-ivory border-2 border-carbon flex flex-col animate-modal-in overflow-hidden"
-            >
-                {/* Carbon Header */}
-                <div className="bg-carbon text-ivory px-4 sm:px-6 py-3.5 border-b-2 border-carbon flex items-center justify-between gap-3 shrink-0">
-                    <div className="flex items-center gap-3 min-w-0">
-                        <MessageSquare className="w-4 h-4 text-bed-lit shrink-0" aria-hidden="true" />
-                        <h2
-                            id="portfolio-assistant-title"
-                            className="font-display font-extrabold uppercase tracking-[-0.01em] text-lg sm:text-xl text-ivory truncate"
-                        >
-                            Ask AI · Adarsha K K
-                        </h2>
-                        <span
-                            className={`hidden sm:inline-block font-mono text-xs font-semibold px-2 py-0.5 tabular-nums shrink-0 ${
-                                statusNotice?.code === 'NO_API_KEYS'
-                                    ? 'bg-vermilion text-ivory'
-                                    : 'bg-bottle text-ivory'
-                            }`}
-                        >
-                            {statusBadgeText}
-                        </span>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                        <button
-                            type="button"
-                            onClick={handleReset}
-                            aria-label="Reset conversation"
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-ivory/80 hover:text-ivory hover:bg-carbon-slate transition-colors cursor-pointer"
-                        >
-                            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span className="hidden sm:inline">Reset</span>
-                        </button>
-                        <button
-                            ref={closeButtonRef}
-                            type="button"
-                            onClick={handleClose}
-                            aria-label="Close AI assistant"
-                            className="p-1.5 bg-carbon-slate text-ivory hover:bg-vermilion transition-colors cursor-pointer"
-                        >
-                            <X className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                    </div>
+            {/* Carbon Header */}
+            <div className="bg-carbon text-ivory px-4 py-3 border-b-2 border-carbon flex items-center justify-between gap-2 shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                    <MessageSquare className="w-4 h-4 text-bed-lit shrink-0" aria-hidden="true" />
+                    <h2
+                        id="portfolio-assistant-title"
+                        className="font-display font-extrabold uppercase tracking-[-0.01em] text-base sm:text-lg text-ivory truncate"
+                    >
+                        Ask AI · Adarsha
+                    </h2>
+                    <span
+                        className={`hidden sm:inline-block font-mono text-[11px] font-semibold px-2 py-0.5 tabular-nums shrink-0 ${
+                            statusNotice?.code === 'NO_API_KEYS'
+                                ? 'bg-vermilion text-ivory'
+                                : 'bg-bottle text-ivory'
+                        }`}
+                    >
+                        {statusBadgeText}
+                    </span>
                 </div>
 
-                {/* Quick Prompts Strip */}
-                <div className="bg-ivory-warm border-b-[1.5px] border-carbon px-4 sm:px-6 py-2.5 shrink-0">
-                    <div className="flex flex-wrap gap-1.5">
+                <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                        type="button"
+                        onClick={handleReset}
+                        aria-label="Clear chat session"
+                        title="Clear chat session"
+                        className="inline-flex items-center gap-1 px-2 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-ivory/80 hover:text-ivory hover:bg-carbon-slate transition-colors cursor-pointer"
+                    >
+                        <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Clear</span>
+                    </button>
+                    <button
+                        ref={closeButtonRef}
+                        type="button"
+                        onClick={handleClose}
+                        aria-label="Minimize AI assistant"
+                        title="Minimize (keeps chat)"
+                        className="p-1.5 bg-carbon-slate text-ivory hover:bg-vermilion transition-colors cursor-pointer"
+                    >
+                        <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                </div>
+            </div>
+
+                {/* Quick Prompts Strip (2-column adjacent grid) */}
+                <div className="bg-ivory-warm border-b-[1.5px] border-carbon px-3.5 py-2 shrink-0">
+                    <div className="grid grid-cols-2 gap-1.5">
                         {QUICK_PROMPTS.map((prompt) => (
                             <button
                                 key={prompt}
                                 type="button"
                                 disabled={isStreaming}
                                 onClick={() => submitMessage(prompt)}
-                                className="px-2.5 py-1 bg-ivory hover:bg-carbon hover:text-ivory text-carbon text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer text-left"
+                                className="px-2.5 py-1.5 bg-ivory hover:bg-carbon hover:text-ivory text-carbon text-[11px] font-medium transition-colors disabled:opacity-50 cursor-pointer text-left leading-tight border border-carbon/20 truncate"
+                                title={prompt}
                             >
                                 {prompt}
                             </button>
@@ -353,7 +486,8 @@ function PortfolioAssistant({ isOpen, onClose }) {
 
                 {/* Message Feed */}
                 <div
-                    className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-4"
+                    data-lenis-prevent
+                    className="flex-1 overflow-y-auto px-4 py-4 space-y-3.5"
                     aria-live="polite"
                 >
                     {messages.map((msg) => {
@@ -369,13 +503,20 @@ function PortfolioAssistant({ isOpen, onClose }) {
                                     {isUser ? 'Visitor' : 'Portfolio Assistant'}
                                 </span>
                                 <div
-                                    className={`max-w-[90%] px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
+                                    className={`max-w-[90%] px-4 py-3 text-sm leading-relaxed ${
                                         isUser
-                                            ? 'bg-carbon text-ivory font-medium'
+                                            ? 'bg-carbon text-ivory font-medium whitespace-pre-wrap'
                                             : 'bg-ivory-warm text-carbon'
                                     }`}
                                 >
-                                    {msg.content || (isStreaming ? 'Thinking...' : '')}
+                                    {isUser ? (
+                                        msg.content
+                                    ) : (
+                                        <FormattedAssistantContent
+                                            content={msg.content}
+                                            isStreaming={isStreaming}
+                                        />
+                                    )}
                                 </div>
 
                                 {projectRefs.length > 0 && (
@@ -418,7 +559,7 @@ function PortfolioAssistant({ isOpen, onClose }) {
                                     <span>Email Adarsha</span>
                                 </a>
                                 <a
-                                    href="https://wa.me/918921740826?text=Hi%20Adarsha%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20connect."
+                                    href="https://wa.me/918050790981?text=Hi%20Adarsha%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20connect."
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-bottle text-ivory hover:bg-carbon font-mono text-xs font-semibold"
@@ -465,8 +606,7 @@ function PortfolioAssistant({ isOpen, onClose }) {
                                         submitMessage(input)
                                     }
                                 }}
-                                placeholder="Ask about Scritur, FastAPI/Django, LLM pipelines, or hiring availability..."
-                                className="w-full resize-none bg-ivory text-carbon placeholder:text-ink-secondary px-3 py-2 text-sm border-[1.5px] border-carbon focus:outline-none focus:bg-white"
+                                className="w-full resize-none bg-ivory text-carbon px-3 py-2 text-sm border-[1.5px] border-carbon focus:outline-none focus:bg-white"
                             />
                         </div>
 
@@ -491,13 +631,13 @@ function PortfolioAssistant({ isOpen, onClose }) {
                         )}
                     </div>
 
-                    <div className="mt-1.5 flex items-center justify-between font-mono text-xs text-ink-secondary tabular-nums">
-                        <span>Grounded on portfolio facts · Groq + OpenRouter</span>
-                        <span>{input.length}/{MAX_INPUT_CHARS}</span>
-                    </div>
+                    {input.length > 0 && (
+                        <div className="mt-1 flex justify-end font-mono text-[11px] text-ink-secondary tabular-nums">
+                            <span>{input.length}/{MAX_INPUT_CHARS}</span>
+                        </div>
+                    )}
                 </form>
-            </div>
-        </div>,
+            </div>,
         document.body
     )
 }

@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import { ArrowUp, Code2, Layers, MessageSquare, Volume2, VolumeX } from 'lucide-react'
+import { ArrowUp, Code2, Layers, Volume2, VolumeX } from 'lucide-react'
 import { playClickSound } from '../utils/sound'
 
 function FloatingDock({
     activeMode,
     setActiveMode,
     onOpenInspector,
-    onOpenAssistant,
     soundEnabled,
     toggleSound,
 }) {
@@ -78,20 +77,6 @@ function FloatingDock({
                 >
                     <Layers className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>3D Archive</span>
-                </button>
-
-                <button
-                    type="button"
-                    onClick={() => {
-                        playClickSound(soundEnabled)
-                        onOpenAssistant?.()
-                    }}
-                    className="flex items-center justify-center gap-1.5 min-h-[40px] px-2.5 sm:px-3 font-display text-xs font-bold uppercase tracking-wider text-bed-lit hover:bg-carbon-slate transition-colors cursor-pointer border-r border-ivory/20"
-                    aria-label="Open Portfolio AI Assistant"
-                    title="Ask AI about Adarsha"
-                >
-                    <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Ask AI</span>
                 </button>
 
                 <button

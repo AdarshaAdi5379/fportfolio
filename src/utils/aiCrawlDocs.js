@@ -1,6 +1,6 @@
 import { CORE_IDENTITY_BRIEF, KNOWLEDGE_CHUNKS } from '../../api/_knowledgeBase.js'
 
-export const SITE_URL = 'https://adarsha-kk-port.vercel.app'
+export const SITE_URL = 'https://adarshakk.vercel.app'
 
 const AI_CRAWLER_AGENTS = Object.freeze([
     'GPTBot',

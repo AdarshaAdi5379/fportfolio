@@ -165,7 +165,7 @@ export const KNOWLEDGE_CHUNKS = Object.freeze([
         tags: ['portfolio', 'website', 'site', '3d', 'story', 'telemetry', 'lenis', 'three.js', 'tailwind', 'vite', 'assistant'],
         aliases: ['this site', 'this website', 'how was this built', 'live demo', 'demos'],
         content: `Portfolio Website & Live Demos:
-- Live deployed links: Scritur AI (https://scritur.space), Field Sales Tracking (https://salestracking.edubricz.space/), RecruiterRisk (https://recruiter-risk.vercel.app), Portfolio (https://adarsha-kk-port.vercel.app/).
+- Live deployed links: Scritur AI (https://scritur.space), Field Sales Tracking (https://salestracking.edubricz.space/), RecruiterRisk (https://recruiter-risk.vercel.app), Portfolio (https://adarshakk.vercel.app/).
 - This portfolio site (https://github.com/AdarshaAdi5379/fportfolio) is built with React 18, Vite 6, Tailwind CSS 3, Lenis smooth scrolling, and Three.js (a 1,400-particle GPU-morphing 3D Archive accessible via ?v=story or #story), plus a Live Client Telemetry inspector and this grounded Q&A assistant.`,
     },
 ])

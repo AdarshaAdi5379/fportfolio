@@ -49,7 +49,7 @@ export function buildProviderChain(env = {}) {
             apiKey: env.OPENROUTER_API_KEY,
             model: env.OPENROUTER_MODEL || 'openrouter/free',
             headers: {
-                'HTTP-Referer': 'https://adarsha-kk-port.vercel.app',
+                'HTTP-Referer': 'https://adarshakk.vercel.app',
                 'X-Title': 'Adarsha K K Portfolio',
             },
             extraBody: {

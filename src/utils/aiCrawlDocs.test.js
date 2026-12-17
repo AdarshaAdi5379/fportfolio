@@ -15,7 +15,7 @@ describe('aiCrawlDocs', () => {
     it('builds llms.txt with canonical links, summary, and pointer to llms-full.txt', () => {
         const txt = buildLlmsTxt()
         assert.match(txt, /^# Adarsha K K/)
-        assert.match(txt, /https:\/\/adarsha-kk-port\.vercel\.app\/llms-full\.txt/)
+        assert.match(txt, /https:\/\/adarshakk\.vercel\.app\/llms-full\.txt/)
         assert.match(txt, /https:\/\/scritur\.space/)
         assert.match(txt, /adarshakk1234@gmail\.com/)
         assert.match(txt, /Adarsha_\.pdf/)
@@ -62,10 +62,10 @@ describe('aiCrawlDocs', () => {
     it('builds sitemap.xml with homepage, llms.txt, llms-full.txt, and resume PDF', () => {
         const xml = buildSitemapXml()
         assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/)
-        assert.match(xml, /<loc>https:\/\/adarsha-kk-port\.vercel\.app\/<\/loc>/)
-        assert.match(xml, /<loc>https:\/\/adarsha-kk-port\.vercel\.app\/llms\.txt<\/loc>/)
-        assert.match(xml, /<loc>https:\/\/adarsha-kk-port\.vercel\.app\/llms-full\.txt<\/loc>/)
-        assert.match(xml, /<loc>https:\/\/adarsha-kk-port\.vercel\.app\/Adarsha_\.pdf<\/loc>/)
+        assert.match(xml, /<loc>https:\/\/adarshakk\.vercel\.app\/<\/loc>/)
+        assert.match(xml, /<loc>https:\/\/adarshakk\.vercel\.app\/llms\.txt<\/loc>/)
+        assert.match(xml, /<loc>https:\/\/adarshakk\.vercel\.app\/llms-full\.txt<\/loc>/)
+        assert.match(xml, /<loc>https:\/\/adarshakk\.vercel\.app\/Adarsha_\.pdf<\/loc>/)
     })
 
     it('builds escaped noscript HTML dossier with all projects and safe escaping', () => {
@@ -80,18 +80,18 @@ describe('aiCrawlDocs', () => {
 
     it('routes Accept: text/markdown on / to /llms-full.txt and passes HTML requests through', () => {
         const mdRes = middleware(
-            new Request('https://adarsha-kk-port.vercel.app/', {
+            new Request('https://adarshakk.vercel.app/', {
                 headers: { accept: 'text/markdown, text/html;q=0.8' },
             }),
         )
         assert.equal(
             mdRes.headers.get('x-middleware-rewrite'),
-            'https://adarsha-kk-port.vercel.app/llms-full.txt',
+            'https://adarshakk.vercel.app/llms-full.txt',
         )
         assert.equal(mdRes.headers.get('vary'), 'Accept')
 
         const htmlRes = middleware(
-            new Request('https://adarsha-kk-port.vercel.app/', {
+            new Request('https://adarshakk.vercel.app/', {
                 headers: { accept: 'text/html,application/xhtml+xml' },
             }),
         )

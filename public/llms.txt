@@ -3,9 +3,9 @@
 > End-to-end production portfolio of Adarsha K K (Bengaluru, India): commercial 22-module ERPs, multi-tenant AWS/Docker infrastructure (70+ containers), live RAG AI systems (scritur.space), and 29 open-source repositories.
 
 ## Key Resources
-- [Full AI-Readable Dossier](https://adarsha-kk-port.vercel.app/llms-full.txt): Complete structured Markdown of all experience, case studies, metrics, GitHub repositories, education, and stack.
-- [Portfolio Homepage](https://adarsha-kk-port.vercel.app/): Interactive timetable portfolio with case-study deep dives and live telemetry.
-- [Resume PDF](https://adarsha-kk-port.vercel.app/Adarsha_.pdf): Downloadable CV.
+- [Full AI-Readable Dossier](https://adarshakk.vercel.app/llms-full.txt): Complete structured Markdown of all experience, case studies, metrics, GitHub repositories, education, and stack.
+- [Portfolio Homepage](https://adarshakk.vercel.app/): Interactive timetable portfolio with case-study deep dives and live telemetry.
+- [Resume PDF](https://adarshakk.vercel.app/Adarsha_.pdf): Downloadable CV.
 - [Scritur AI (Live Product)](https://scritur.space): Production AI learning & RAG platform (20+ daily active users).
 - [Field Sales CRM (Live)](https://salestracking.edubricz.space/): Route optimization & institution visit tracking.
 - [RecruiterRisk (Live)](https://recruiter-risk.vercel.app): AI-driven recruiter trust & fraud verification platform.

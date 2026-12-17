@@ -3,6 +3,7 @@ import { MessageSquare } from 'lucide-react'
 import Lenis from 'lenis'
 
 import { matchRoute } from './utils/router'
+import ServicesPage from './components/pages/ServicesPage'
 import ProjectsIndexPage from './components/pages/ProjectsIndexPage'
 import ProjectCaseStudyPage from './components/pages/ProjectCaseStudyPage'
 import ContactPage from './components/pages/ContactPage'
@@ -32,7 +33,8 @@ const PortfolioAssistant = lazy(() => import('./components/PortfolioAssistant'))
 function App({ pathname }) {
     const route = matchRoute(pathname)
     const overview = route.isHome || route.isStory
-    const Page = route.projectId ? ProjectCaseStudyPage : {
+    const Page = route.meta.service ? ServicesPage : route.projectId ? ProjectCaseStudyPage : {
+        services: ServicesPage,
         projects: ProjectsIndexPage,
         experience: ExperiencePage,
         skills: SkillsPage,
@@ -217,7 +219,7 @@ function App({ pathname }) {
                     <Capabilities />
                     <RecentWork />
                     <Contact onOpenAssistant={openAssistant} />
-                    </> : <Page projectId={route.projectId} onOpenAssistant={openAssistant} />}
+                    </> : <Page service={route.meta.service} projectId={route.projectId} onOpenAssistant={openAssistant} />}
                 </main>
 
                 <Footer overview={overview}

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "node scripts/generate-ai-docs.mjs && vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
     "preview": "vite preview",
     "test": "node --test src/utils/urlState.test.js src/utils/motion.test.js src/utils/aiCrawlDocs.test.js api/chat.test.js"
   },

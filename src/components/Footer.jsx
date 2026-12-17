@@ -29,6 +29,7 @@ function Footer({ overview, onOpenStory, onOpenInspector, onOpenAssistant }) {
                             Crafting maintainable web platforms, container infrastructure, and practical AI systems built to hold under real production load.
                         </p>
                         <nav aria-label="Portfolio pages" className="flex flex-wrap gap-4 mt-5 text-sm text-bed-lit underline">
+                            <a href="/services">Services</a>
                             <a href="/projects">All case studies</a>
                             <a href="/contact">Contact details</a>
                             <a href="/story">3D archive</a>

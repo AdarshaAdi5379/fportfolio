@@ -1,3 +1,4 @@
+import { SERVICES } from '../data/services.js'
 import { CASE_STUDIES } from '../data/portfolioData.js'
 
 export const SITE_URL = 'https://adarshakk.vercel.app'
@@ -114,6 +115,7 @@ function buildMetaEntry({
     sourcePaths = ['index.html', 'src', 'api/_knowledgeBase.js'],
     pageType = 'WebPage',
     breadcrumbLabel,
+    service = null,
     projectId = null,
 }) {
     const canonical = `${SITE_URL}${path}`
@@ -131,6 +133,7 @@ function buildMetaEntry({
         sourcePaths: Object.freeze([...sourcePaths]),
         pageType,
         breadcrumbLabel,
+        service,
         projectId,
         ogType: 'website',
         ogSiteName: PERSON_IDENTITY.name,
@@ -155,7 +158,7 @@ const CASE_STUDY_ROUTES = CASE_STUDIES.map((study) =>
         priority: '0.9',
         changefreq: 'monthly',
         defaultLastmod: '2026-12-17',
-        sourcePaths: ['src/data/portfolioData.js', 'src/components/pages/ProjectCaseStudyPage.jsx'],
+        sourcePaths: ['src/data/portfolioData.js', 'src/components/pages/ProjectCaseStudyPage.jsx', 'src/data/services.js'],
         pageType: 'WebPage',
         breadcrumbLabel: study.shortName,
         projectId: study.id,
@@ -195,6 +198,24 @@ export const ROUTE_REGISTRY = Object.freeze([
         breadcrumbLabel: 'Projects',
     }),
     ...CASE_STUDY_ROUTES,
+    buildMetaEntry({
+        key: 'services',
+        path: '/services',
+        title: 'Engineering Services for Product and Operations Teams | Adarsha K K',
+        description: 'Explore web, AI, backend, cloud, mobile and automation services with engineering case studies and direct project inquiries.',
+        pageType: 'CollectionPage',
+        breadcrumbLabel: 'Services',
+        sourcePaths: ['src/data/services.js', 'src/components/pages/ServicesPage.jsx', 'src/config/seo.js'],
+    }),
+    ...SERVICES.map(service => buildMetaEntry({
+        key: `service:${service.slug}`,
+        path: `/services/${service.slug}`,
+        title: `${service.title} services | Adarsha K K`,
+        description: service.summary,
+        breadcrumbLabel: service.title,
+        service,
+        sourcePaths: ['src/data/services.js', 'src/data/portfolioData.js', 'src/components/pages/ServicesPage.jsx'],
+    })),
     buildMetaEntry({
         key: 'experience',
         path: '/experience',
@@ -243,7 +264,7 @@ export const ROUTE_REGISTRY = Object.freeze([
         indexable: true,
         priority: '0.8',
         changefreq: 'monthly',
-        sourcePaths: ['src/components/pages/ContactPage.jsx', 'src/config/seo.js'],
+        sourcePaths: ['src/components/pages/ContactPage.jsx', 'src/components/Contact.jsx', 'src/config/seo.js'],
         pageType: 'ContactPage',
         breadcrumbLabel: 'Contact',
     }),

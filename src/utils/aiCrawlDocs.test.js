@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { SERVICES } from '../data/services.js'
 import { matchRoute } from './router.js'
 import middleware from '../../middleware.js'
 import {
@@ -39,6 +40,19 @@ describe('aiCrawlDocs & SEO foundation', () => {
         assert.equal(matchRoute('/story').meta.indexable, false)
         assert.ok(!xml.includes('/story'))
         assert.ok(!PERSON_IDENTITY.sameAs.includes('https://scritur.space'))
+    })
+
+    it('maps every service to published case studies and distinct metadata', () => {
+        assert.equal(SERVICES.length, 6)
+        for (const service of SERVICES) {
+            const route = matchRoute('/services/' + service.slug)
+            assert.equal(route.meta.service, service)
+            assert.ok(service.projects.length)
+            for (const id of service.projects) assert.equal(matchRoute('/projects/' + id).projectId, id)
+        }
+        for (const field of ['canonical', 'title', 'description']) {
+            assert.equal(new Set(INDEXABLE_ROUTES.map(r => r[field])).size, INDEXABLE_ROUTES.length)
+        }
     })
 
     it('keeps index.html metadata synchronized with centralized SEO config and Google verification', () => {

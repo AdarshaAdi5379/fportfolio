@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
+.indexnow.local.*
 .env
 .env.*
 !.env.example

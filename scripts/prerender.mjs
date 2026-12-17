@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { buildJsonLdGraph, escapeHtml } from '../src/utils/aiCrawlDocs.js'
 import { resolveRouteLastmods, writePublicCrawlerFiles } from './generate-ai-docs.mjs'
 
-import { ROUTE_REGISTRY, NOT_FOUND_METADATA, ENTITY_IDS } from '../src/config/seo.js'
+import { ROUTES_BY_PATH, ROUTE_REGISTRY, NOT_FOUND_METADATA, ENTITY_IDS } from '../src/config/seo.js'
 
 function structuredData(meta, dateModified) {
     if (!meta.canonical) return ''
@@ -20,7 +20,34 @@ function structuredData(meta, dateModified) {
             author: { '@id': ENTITY_IDS.person },
             dateModified,
         }
-        if (meta.projectId) {
+        const crumbs = [ROUTES_BY_PATH['/']]
+        if (meta.service) crumbs.push(ROUTES_BY_PATH['/services'])
+        if (meta.projectId) crumbs.push(ROUTES_BY_PATH['/projects'])
+        crumbs.push(meta)
+        page.breadcrumb = {
+            '@type': 'BreadcrumbList',
+            itemListElement: crumbs.map((entry, index) => ({
+                '@type': 'ListItem', position: index + 1, name: entry.breadcrumbLabel, item: entry.canonical,
+            })),
+        }
+        if (meta.service) {
+            page.mainEntity = {
+                '@type': 'Service',
+                '@id': meta.canonical + '#service',
+                name: meta.service.title,
+                serviceType: meta.service.title,
+                description: meta.description,
+                provider: page.author,
+                url: meta.canonical,
+            }
+        } else if (meta.key === 'services') {
+            page.mainEntity = {
+                '@type': 'ItemList',
+                itemListElement: ROUTE_REGISTRY.filter(r => r.service).map((r, i) => ({
+                    '@type': 'ListItem', position: i + 1, name: r.service.title, url: r.canonical,
+                })),
+            }
+        } else if (meta.projectId) {
             page.mainEntity = {
                 '@type': 'Article',
                 headline: meta.title,

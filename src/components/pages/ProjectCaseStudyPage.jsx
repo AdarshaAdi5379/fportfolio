@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight, CheckCircle2, Cpu, ExternalLink, Github } from 'lucide-react'
+import { SERVICES } from '../../data/services'
 import { CASE_STUDIES } from '../../data/portfolioData'
 import PageShell from './PageShell'
 
@@ -158,7 +159,14 @@ function ProjectCaseStudyPage({ projectId }) {
                 </ul>
             </section>
 
-            {/* Case Study Cross-Links */}
+            {SERVICES.some(item => item.projects.includes(projectId)) && (
+                <nav aria-label="Related services" className="flex flex-wrap gap-4 my-6">
+                    <strong>Related services</strong>
+                    {SERVICES.filter(item => item.projects.includes(projectId)).map(item => (
+                        <a className="underline" key={item.slug} href={`/services/${item.slug}`}>{item.title}</a>
+                    ))}
+                </nav>
+            )}
             <nav aria-label="Adjacent case studies" className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t-[1.5px] border-carbon">
                 {prevStudy ? (
                     <a

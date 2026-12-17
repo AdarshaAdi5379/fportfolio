@@ -47,3 +47,13 @@ npm run preview
 - **Phone:** +91 8050790981
 - **LinkedIn:** [linkedin.com/in/adarshakk](https://linkedin.com/in/adarshakk)
 - **GitHub:** [github.com/AdarshaAdi5379](https://github.com/AdarshaAdi5379)
+
+## Search discovery after deployment
+
+Build the deployed revision with `npm run build`. From the same persistent checkout run
+`npm run indexnow -- --dry-run` to inspect changes, then `npm run indexnow` to submit.
+The first submission covers the full production inventory. Preserve the ignored
+`.indexnow.local` file between releases for deduplication and removal detection.
+A missing file starts a fresh inventory. Removed pages must return 404 or 410.
+The command checks production HTML and the public key before sending. HTTP 202
+means verification is pending. Submission does not guarantee indexing.

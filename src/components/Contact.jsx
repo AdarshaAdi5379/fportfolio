@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, Copy, FileDown, Mail, MapPin, MessageSquare, Phone } from 'lucide-react'
 
-function Contact({ onOpenAssistant }) {
+function Contact({ onOpenAssistant, service }) {
     const [copied, setCopied] = useState(false)
     const copyTimerRef = useRef(null)
     const email = 'adarshakk1234@gmail.com'
+    const subject = service ? '?subject=' + encodeURIComponent(service.title + ' project inquiry') : ''
 
     useEffect(() => () => clearTimeout(copyTimerRef.current), [])
 
@@ -73,7 +74,7 @@ function Contact({ onOpenAssistant }) {
                             </span>
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-ivory text-carbon border-[1.5px] border-carbon p-4">
                                 <a
-                                    href={`mailto:${email}`}
+                                    href={`mailto:${email}${subject}`}
                                     className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-carbon hover:text-vermilion transition-colors [overflow-wrap:anywhere]"
                                 >
                                     {email}
@@ -89,7 +90,7 @@ function Contact({ onOpenAssistant }) {
                                         <span>{copied ? 'Copied' : 'Copy'}</span>
                                     </button>
                                     <a
-                                        href={`mailto:${email}`}
+                                        href={`mailto:${email}${subject}`}
                                         className="inline-flex items-center gap-1.5 bg-carbon px-4 py-2 font-display text-xs font-bold uppercase tracking-wider text-bed-lit hover:bg-carbon-slate transition-colors border-[1.5px] border-carbon"
                                     >
                                         <Mail className="w-3.5 h-3.5" aria-hidden="true" />

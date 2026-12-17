@@ -1,8 +1,15 @@
 import { ArrowUpRight } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { SERVICES } from '../../data/services'
 import Contact from '../Contact'
 import PageShell from './PageShell'
 
 function ContactPage({ onOpenAssistant }) {
+    const [service, setService] = useState(null)
+    useEffect(() => {
+        const slug = new URLSearchParams(window.location.search).get('service')
+        setService(SERVICES.find(item => item.slug === slug))
+    }, [])
     return (
         <PageShell
             breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
@@ -10,8 +17,12 @@ function ContactPage({ onOpenAssistant }) {
             title="Direct Contact & Availability"
             subtitle="Open to full-time Software Engineer, Full-Stack, AI Engineer, and Founding Engineer roles (Bengaluru or global remote) as well as scoped technical builds."
         >
+            {service && <section className="mb-6 p-5 bg-ivory border border-carbon">
+                <h2 className="font-display text-2xl font-bold uppercase">{service.title} inquiry</h2>
+                <p>{service.prompt}</p>
+            </section>}
             <div className="-my-16 sm:-my-20">
-                <Contact onOpenAssistant={onOpenAssistant} />
+                <Contact service={service} onOpenAssistant={onOpenAssistant} />
             </div>
 
             <div className="mt-8 border-[1.5px] border-carbon bg-ivory-warm p-6 flex flex-wrap items-center justify-between gap-4">

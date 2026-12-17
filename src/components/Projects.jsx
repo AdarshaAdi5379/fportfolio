@@ -613,14 +613,18 @@ function Projects() {
 
                                 <div className="flex items-center gap-4 ml-auto font-mono text-xs tabular-nums">
                                     <span className="text-ink-muted hidden sm:inline">{proj.scale}</span>
-                                    <button
-                                        type="button"
-                                        onClick={() => openProject(proj.id)}
+                                    <a
+                                        href={`#project=${proj.id}`}
+                                        onClick={(e) => {
+                                            e.preventDefault()
+                                            openProject(proj.id)
+                                        }}
+                                        aria-label={`Inspect ${proj.shortName} case study`}
                                         className="inline-flex items-center gap-1 text-carbon hover:text-vermilion font-semibold underline cursor-pointer transition-colors duration-200"
                                     >
                                         <span>Inspect</span>
                                         <ArrowUpRight className="action-arrow w-3.5 h-3.5" aria-hidden="true" />
-                                    </button>
+                                    </a>
                                 </div>
                             </div>
                         )

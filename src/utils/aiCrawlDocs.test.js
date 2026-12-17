@@ -1,6 +1,16 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import middleware from '../../middleware.js'
+import {
+    ENTITY_IDS,
+    GOOGLE_SITE_VERIFICATION,
+    INDEXABLE_ROUTES,
+    PAGE_METADATA,
+    PERSON_IDENTITY,
+} from '../config/seo.js'
 import {
     SITE_URL,
     buildJsonLdGraph,
@@ -11,7 +21,21 @@ import {
     buildSitemapXml,
 } from './aiCrawlDocs.js'
 
-describe('aiCrawlDocs', () => {
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const ROOT_DIR = path.resolve(__dirname, '../..')
+
+describe('aiCrawlDocs & SEO foundation', () => {
+    it('keeps index.html metadata synchronized with centralized SEO config and Google verification', () => {
+        const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8')
+        assert.ok(html.includes(GOOGLE_SITE_VERIFICATION))
+        assert.ok(html.includes(`href="${PAGE_METADATA.home.canonical}"`))
+        assert.ok(html.includes(`content="${PAGE_METADATA.home.ogUrl ?? PAGE_METADATA.home.canonical}"`))
+        assert.ok(html.includes(PAGE_METADATA.home.description))
+        assert.ok(html.includes(PAGE_METADATA.home.ogSiteName))
+        assert.ok(html.includes(PAGE_METADATA.home.twitterDescription))
+        assert.ok(html.includes('<title>Adarsha K K — Full-Stack Software Engineer, AI &amp; Systems Architect</title>'))
+    })
+
     it('builds llms.txt with canonical links, summary, and pointer to llms-full.txt', () => {
         const txt = buildLlmsTxt()
         assert.match(txt, /^# Adarsha K K/)
@@ -34,19 +58,35 @@ describe('aiCrawlDocs', () => {
         assert.doesNotMatch(full, /this grounded Q&A assistant/i)
     })
 
-    it('builds valid schema.org JSON-LD graph with Person, WebSite, and SoftwareApplication items', () => {
-        const graph = buildJsonLdGraph()
+    it('builds valid schema.org JSON-LD graph with WebSite, ProfilePage, enhanced Person, and ItemList', () => {
+        const graph = buildJsonLdGraph({ dateModified: '2026-12-17T17:33:51+05:30' })
         assert.equal(graph['@context'], 'https://schema.org')
         assert.ok(Array.isArray(graph['@graph']))
+
+        const website = graph['@graph'].find((n) => n['@type'] === 'WebSite')
+        assert.equal(website['@id'], ENTITY_IDS.website)
+        assert.deepEqual(website.author, { '@id': ENTITY_IDS.person })
+
+        const profilePage = graph['@graph'].find((n) => n['@type'] === 'ProfilePage')
+        assert.equal(profilePage['@id'], ENTITY_IDS.profilePage)
+        assert.deepEqual(profilePage.isPartOf, { '@id': ENTITY_IDS.website })
+        assert.deepEqual(profilePage.mainEntity, { '@id': ENTITY_IDS.person })
+        assert.equal(profilePage.dateModified, '2026-12-17T17:33:51+05:30')
+
         const person = graph['@graph'].find((n) => n['@type'] === 'Person')
-        assert.ok(person)
-        assert.equal(person.name, 'Adarsha K K')
+        assert.equal(person['@id'], ENTITY_IDS.person)
+        assert.equal(person.name, PERSON_IDENTITY.name)
         assert.equal(person.email, 'mailto:adarshakk1234@gmail.com')
-        assert.ok(Array.isArray(person.sameAs))
-        assert.ok(person.sameAs.includes('https://github.com/AdarshaAdi5379'))
+        assert.deepEqual(person.alternateName, [...PERSON_IDENTITY.alternateNames])
+        assert.deepEqual(person.sameAs, [...PERSON_IDENTITY.sameAs])
+        assert.equal(person.worksFor.name, 'Royal Epic Interior & Furniture')
+        assert.ok(person.alumniOf.some((org) => org.name === 'PES Institute of Technology & Management'))
+        assert.ok(person.alumniOf.some((org) => org.name === 'Edubricz Technologies'))
+        assert.ok(person.hasCredential.length >= 5)
+        assert.ok(person.award.includes('Pine Labs AWS Hackathon 1st Place Winner (PayStream)'))
 
         const itemList = graph['@graph'].find((n) => n['@type'] === 'ItemList')
-        assert.ok(itemList)
+        assert.equal(itemList['@id'], ENTITY_IDS.projects)
         assert.ok(itemList.itemListElement.length >= 5)
     })
 
@@ -59,19 +99,31 @@ describe('aiCrawlDocs', () => {
         assert.match(robots, new RegExp(`Sitemap: ${SITE_URL.replace(/\./g, '\\.')}/sitemap\\.xml`))
     })
 
-    it('builds sitemap.xml with homepage, llms.txt, llms-full.txt, and resume PDF', () => {
-        const xml = buildSitemapXml()
+    it('builds sitemap.xml strictly from canonical indexable URLs with accurate lastmod and no fragments or APIs', () => {
+        const xml = buildSitemapXml({ '/': '2026-12-17T17:33:51+05:30', '/Adarsha_.pdf': '2026-11-30T15:25:30+05:30' })
         assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/)
         assert.match(xml, /<loc>https:\/\/adarshakk\.vercel\.app\/<\/loc>/)
-        assert.match(xml, /<loc>https:\/\/adarshakk\.vercel\.app\/llms\.txt<\/loc>/)
-        assert.match(xml, /<loc>https:\/\/adarshakk\.vercel\.app\/llms-full\.txt<\/loc>/)
+        assert.match(xml, /<lastmod>2026-12-17T17:33:51\+05:30<\/lastmod>/)
         assert.match(xml, /<loc>https:\/\/adarshakk\.vercel\.app\/Adarsha_\.pdf<\/loc>/)
+        assert.match(xml, /<lastmod>2026-11-30T15:25:30\+05:30<\/lastmod>/)
+
+        const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])
+        assert.equal(locs.length, INDEXABLE_ROUTES.length)
+        for (const loc of locs) {
+            assert.ok(loc.startsWith(SITE_URL))
+            assert.ok(!loc.includes('#'))
+            assert.ok(!loc.includes('?'))
+            assert.ok(!loc.includes('/api/'))
+        }
     })
 
-    it('builds escaped noscript HTML dossier with all projects and safe escaping', () => {
+    it('builds escaped noscript HTML dossier with semantic profile/repo links and safe escaping', () => {
         const html = buildNoscriptHtml()
         assert.match(html, /^<noscript>/)
         assert.match(html, /<\/noscript>$/)
+        assert.match(html, /href="https:\/\/github\.com\/AdarshaAdi5379"/)
+        assert.match(html, /href="https:\/\/linkedin\.com\/in\/adarshakk"/)
+        assert.match(html, /href="\/Adarsha_\.pdf"/)
         assert.match(html, /Scritur/)
         assert.match(html, /VoiceOps/)
         assert.match(html, /llms-full\.txt/)

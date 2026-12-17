@@ -2,7 +2,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { buildJsonLdGraph, buildNoscriptHtml } from '../src/utils/aiCrawlDocs.js'
-import { writePublicCrawlerFiles } from './generate-ai-docs.mjs'
+import { resolveRouteLastmods, writePublicCrawlerFiles } from './generate-ai-docs.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT_DIR = path.resolve(__dirname, '..')
@@ -32,9 +32,12 @@ async function prerender() {
         throw new Error(`Expected ${jsonLdMarker} in built dist/index.html`)
     }
 
+    const routeLastmods = resolveRouteLastmods()
     const appHtml = ssrModule.render()
     const noscriptHtml = buildNoscriptHtml()
-    const safeJsonLd = JSON.stringify(buildJsonLdGraph()).replace(/</g, '\\u003c')
+    const safeJsonLd = JSON.stringify(
+        buildJsonLdGraph({ dateModified: routeLastmods['/'] }),
+    ).replace(/</g, '\\u003c')
     const jsonLdTag = `<script type="application/ld+json">${safeJsonLd}</script>`
 
     const finalHtml = templateHtml
@@ -43,7 +46,7 @@ async function prerender() {
 
     await Promise.all([
         fs.writeFile(indexPath, finalHtml, 'utf8'),
-        writePublicCrawlerFiles(DIST_DIR),
+        writePublicCrawlerFiles(DIST_DIR, routeLastmods),
     ])
 
     await fs.rm(SSR_DIR, { recursive: true, force: true })

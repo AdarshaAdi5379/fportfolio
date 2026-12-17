@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
+import middleware from '../../middleware.js'
 import {
     SITE_URL,
     buildJsonLdGraph,
@@ -75,5 +76,26 @@ describe('aiCrawlDocs', () => {
         assert.match(html, /VoiceOps/)
         assert.match(html, /llms-full\.txt/)
         assert.doesNotMatch(html, /<script/i)
+    })
+
+    it('routes Accept: text/markdown on / to /llms-full.txt and passes HTML requests through', () => {
+        const mdRes = middleware(
+            new Request('https://adarsha-kk-port.vercel.app/', {
+                headers: { accept: 'text/markdown, text/html;q=0.8' },
+            }),
+        )
+        assert.equal(
+            mdRes.headers.get('x-middleware-rewrite'),
+            'https://adarsha-kk-port.vercel.app/llms-full.txt',
+        )
+        assert.equal(mdRes.headers.get('vary'), 'Accept')
+
+        const htmlRes = middleware(
+            new Request('https://adarsha-kk-port.vercel.app/', {
+                headers: { accept: 'text/html,application/xhtml+xml' },
+            }),
+        )
+        assert.equal(htmlRes.headers.get('x-middleware-next'), '1')
+        assert.equal(htmlRes.headers.get('x-middleware-rewrite'), null)
     })
 })

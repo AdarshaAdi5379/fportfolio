@@ -1,44 +1,8 @@
 import { ArrowUpRight, Github } from 'lucide-react'
+import { FEATURED_OPEN_SOURCE } from '../data/portfolioData'
 
 function RecentWork() {
-    const repos = [
-        {
-            code: 'AD',
-            name: 'AgencyDesk',
-            tag: 'MULTI-TENANT',
-            badgeClass: 'bg-carbon-slate text-bed-lit',
-            description: 'Multi-tenant client and project management portal with isolated agency databases and role-based access control.',
-            stack: 'Python · Django · PostgreSQL',
-            url: 'https://github.com/AdarshaAdi5379/agencydesk',
-        },
-        {
-            code: 'PS',
-            name: 'PayStream',
-            tag: '1ST PLACE AWS',
-            badgeClass: 'bg-bottle text-ivory',
-            description: 'Rule-driven automated payment trigger engine recognized in the Pine Labs AWS Hackathon for reliable transactional event routing.',
-            stack: 'FastAPI · AWS · Python',
-            url: 'https://github.com/AdarshaAdi5379/PayStream',
-        },
-        {
-            code: 'PT',
-            name: 'pdfToText',
-            tag: 'OFFLINE OCR',
-            badgeClass: 'bg-vermilion text-ivory',
-            description: 'Fully offline OCR pipeline extracting structured text from scanned multi-page PDFs with bounding box and layout preservation.',
-            stack: 'Python · Tesseract · OCR',
-            url: 'https://github.com/AdarshaAdi5379/pdfToText',
-        },
-        {
-            code: 'BC',
-            name: 'bcs',
-            tag: 'OPTIMIZATION',
-            badgeClass: 'bg-ivory text-carbon',
-            description: 'Scalable EV bus charging station scheduler optimizing queue delays, route battery constraints, and grid load thresholds.',
-            stack: 'Python · Streamlit · Solver',
-            url: 'https://github.com/AdarshaAdi5379/bcs',
-        },
-    ]
+    const repos = FEATURED_OPEN_SOURCE
 
     return (
         <section id="repositories" className="relative py-20 md:py-28 border-b-[1.5px] border-carbon">
@@ -48,18 +12,28 @@ function RecentWork() {
                         Selected Codebases
                     </h2>
 
-                    <a
-                        href="https://github.com/AdarshaAdi5379"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="rake-box inline-flex items-center bg-carbon px-5 py-2.5 text-bed-lit hover:bg-carbon-slate transition-colors duration-200 border-[1.5px] border-carbon self-start md:self-auto"
-                    >
-                        <span className="rake-unskew tactile-inner inline-flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider">
-                            <Github className="w-4 h-4" aria-hidden="true" />
-                            <span>View All Repositories</span>
+                    <div className="flex flex-wrap items-center gap-3 self-start md:self-auto">
+                        <a
+                            href="/open-source"
+                            className="inline-flex items-center gap-1.5 border-[1.5px] border-carbon bg-ivory px-4 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-carbon hover:bg-ivory-warm transition-colors duration-200"
+                        >
+                            <span>All 14 Codebases</span>
                             <ArrowUpRight className="action-arrow w-4 h-4" aria-hidden="true" />
-                        </span>
-                    </a>
+                        </a>
+
+                        <a
+                            href="https://github.com/AdarshaAdi5379"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rake-box inline-flex items-center bg-carbon px-5 py-2.5 text-bed-lit hover:bg-carbon-slate transition-colors duration-200 border-[1.5px] border-carbon"
+                        >
+                            <span className="rake-unskew tactile-inner inline-flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider">
+                                <Github className="w-4 h-4" aria-hidden="true" />
+                                <span>GitHub Profile</span>
+                                <ArrowUpRight className="action-arrow w-4 h-4" aria-hidden="true" />
+                            </span>
+                        </a>
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

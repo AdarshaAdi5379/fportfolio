@@ -11,7 +11,7 @@ const NAV_LINKS = [
     { id: 'contact', label: 'Contact', href: '#contact' },
 ]
 
-function Navigation({ onOpenStory }) {
+function Navigation({ overview, onOpenStory }) {
     const [open, setOpen] = useState(false)
     const [activeSection, setActiveSection] = useState('')
     const [clipPoly, setClipPoly] = useState({ opacity: 0, polygon: computeSkewedClipPolygon(null) })
@@ -78,7 +78,7 @@ function Navigation({ onOpenStory }) {
                 >
                     {/* Boxed Timetable Brand Plate */}
                     <a
-                        href="#hero"
+                        href={overview ? '#hero' : '/'}
                         className="inline-flex flex-col border-[1.5px] border-carbon px-3 py-1 bg-bed hover:bg-ivory transition-colors duration-200"
                     >
                         <span className="tactile-inner flex flex-col">
@@ -101,7 +101,7 @@ function Navigation({ onOpenStory }) {
                                     ref={(el) => {
                                         tabRefs.current[link.id] = el
                                     }}
-                                    href={link.href}
+                                    href={overview ? link.href : '/' + link.href}
                                     aria-current={isActive ? 'location' : undefined}
                                     className={`rake-box relative ${idx > 0 ? '-ml-[1.5px]' : ''} border-[1.5px] border-carbon bg-bed text-carbon hover:bg-ivory px-4 py-1.5 font-display text-sm font-bold uppercase tracking-wider transition-colors duration-200`}
                                 >
@@ -143,7 +143,7 @@ function Navigation({ onOpenStory }) {
                         </a>
 
                         <a
-                            href="#contact"
+                            href={overview ? '#contact' : '/contact'}
                             className="hidden sm:inline-flex rake-box border-[1.5px] border-carbon bg-carbon px-4 py-2 font-display text-sm font-bold uppercase tracking-wider text-bed-lit hover:bg-carbon-slate transition-colors duration-200"
                         >
                             <span className="rake-unskew tactile-inner block">Hire / Contract</span>
@@ -176,7 +176,7 @@ function Navigation({ onOpenStory }) {
                             return (
                                 <a
                                     key={link.label}
-                                    href={link.href}
+                                    href={overview ? link.href : '/' + link.href}
                                     aria-current={isActive ? 'location' : undefined}
                                     onClick={() => setOpen(false)}
                                     style={{ '--item-idx': idx }}

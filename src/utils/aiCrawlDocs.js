@@ -37,7 +37,7 @@ const FEATURED_SYSTEMS = Object.freeze([
     {
         id: 'royal-epic',
         name: 'Royal Epic Commercial E-Commerce & 22-Module ERP',
-        url: `${SITE_URL}/#project=royal-epic`,
+        url: `${SITE_URL}/projects/royal-epic`,
         codeRepository: SOCIAL_PROFILES.github,
         category: 'BusinessApplication',
         description:
@@ -46,7 +46,7 @@ const FEATURED_SYSTEMS = Object.freeze([
     {
         id: 'host',
         name: 'HOST — Multi-Tenant Cloud Deployment Platform',
-        url: `${SITE_URL}/#project=host`,
+        url: `${SITE_URL}/projects/host`,
         codeRepository: `${SOCIAL_PROFILES.github}/host`,
         category: 'DeveloperApplication',
         description:
@@ -64,7 +64,7 @@ const FEATURED_SYSTEMS = Object.freeze([
     {
         id: 'tumor-diagnosis',
         name: 'GM-UNet Soft Tissue Tumor MRI Segmentation',
-        url: `${SITE_URL}/#project=tumor-diagnosis`,
+        url: `${SITE_URL}/projects/tumor-diagnosis`,
         codeRepository: `${SOCIAL_PROFILES.github}/soft-tissue-tumor-detection`,
         category: 'MedicalScholarlyArticle',
         description:
@@ -90,7 +90,7 @@ const FEATURED_SYSTEMS = Object.freeze([
     },
 ])
 
-function escapeHtml(text) {
+export function escapeHtml(text) {
     return String(text)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -102,6 +102,10 @@ function escapeHtml(text) {
 /**
  * Generates concise /llms.txt following the llmstxt.org specification.
  */
+function publishedPages() {
+    return INDEXABLE_ROUTES.map(route => `- [${route.breadcrumbLabel}](${route.canonical})`).join('\n')
+}
+
 export function buildLlmsTxt() {
     return `# ${PERSON_IDENTITY.name} — ${PERSON_IDENTITY.jobTitle}
 
@@ -115,7 +119,7 @@ export function buildLlmsTxt() {
 - [Field Sales CRM (Live)](${SOCIAL_PROFILES.salesTracking}): Route optimization & institution visit tracking.
 - [RecruiterRisk (Live)](${SOCIAL_PROFILES.recruiterRisk}): AI-driven recruiter trust & fraud verification platform.
 
-## Core Facts
+## Portfolio pages\n\n${publishedPages()}\n\n## Core Facts
 - Current Role: ${PERSON_IDENTITY.currentEmployer.role} at ${PERSON_IDENTITY.currentEmployer.name} (Aug 2026 – Present, ${PERSON_IDENTITY.address.locality})
 - Previous Experience: ${PERSON_IDENTITY.pastEmployers[0].role} at ${PERSON_IDENTITY.pastEmployers[0].name} (Jan 2026 – Jul 2026, ${PERSON_IDENTITY.address.locality})
 - Education: ${PERSON_IDENTITY.education.degree}, PESITM (${PERSON_IDENTITY.education.startDate}–${PERSON_IDENTITY.education.endDate}), 8.0 / 10 CGPA
@@ -137,7 +141,7 @@ export function buildLlmsFullText() {
     const brief = CORE_IDENTITY_BRIEF.replace(' (always in scope):', ':')
     const sections = KNOWLEDGE_CHUNKS.map((chunk) => {
         const refLine = chunk.projectRef
-            ? `Case Study URL: ${SITE_URL}/${chunk.projectRef}\n`
+            ? `Case Study URL: ${SITE_URL}/projects/${chunk.projectRef.slice('#project='.length)}\n`
             : ''
         const content = chunk.content.replace(
             'and this grounded Q&A assistant.',
@@ -152,7 +156,7 @@ Canonical URL: ${SITE_URL}/
 Summary Index: ${SITE_URL}/llms.txt
 Resume PDF: ${SITE_URL}${PERSON_IDENTITY.resumePath}
 
-## ${brief}
+## Portfolio pages\n\n${publishedPages()}\n\n## ${brief}
 
 ${sections}
 `
@@ -262,7 +266,7 @@ export function buildJsonLdGraph({ dateModified } = {}) {
                             : { applicationCategory: sys.category, operatingSystem: 'Web, Cloud, Android' }),
                         description: sys.description,
                         author: { '@id': person },
-                        sameAs: sys.codeRepository,
+                        ...(sys.codeRepository !== SOCIAL_PROFILES.github && { sameAs: sys.codeRepository }),
                     },
                 })),
             },
@@ -288,8 +292,8 @@ Sitemap: ${SITE_URL}/sitemap.xml
  * Generates sitemap.xml strictly from audited canonical, indexable production URLs.
  * Excludes external social URLs, # fragments, ? query routes, /api/* endpoints, and unlinked assets.
  */
-export function buildSitemapXml(routeLastmods = {}) {
-    const entries = INDEXABLE_ROUTES.map((route) => {
+export function buildSitemapXml(routeLastmods = {}, routes = INDEXABLE_ROUTES) {
+    const entries = routes.map((route) => {
         const loc = `${SITE_URL}${route.path}`
         if (loc.includes('#') || loc.includes('?') || route.path.startsWith('/api/')) {
             throw new Error(`Invalid non-canonical route in sitemap: ${route.path}`)

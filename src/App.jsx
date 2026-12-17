@@ -2,6 +2,14 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { MessageSquare } from 'lucide-react'
 import Lenis from 'lenis'
 
+import { matchRoute } from './utils/router'
+import ProjectsIndexPage from './components/pages/ProjectsIndexPage'
+import ProjectCaseStudyPage from './components/pages/ProjectCaseStudyPage'
+import ContactPage from './components/pages/ContactPage'
+import SkillsPage from './components/pages/SkillsPage'
+import OpenSourcePage from './components/pages/OpenSourcePage'
+import ExperiencePage from './components/pages/ExperiencePage'
+import NotFoundPage from './components/pages/NotFoundPage'
 import Navigation from './components/Navigation'
 import Hero from './components/Hero'
 import Projects from './components/Projects'
@@ -21,7 +29,17 @@ const PerformanceInspector = lazy(() => import('./components/PerformanceInspecto
 const StoryMode = lazy(() => import('./components/StoryMode'))
 const PortfolioAssistant = lazy(() => import('./components/PortfolioAssistant'))
 
-function App() {
+function App({ pathname }) {
+    const route = matchRoute(pathname)
+    const overview = route.isHome || route.isStory
+    const Page = route.projectId ? ProjectCaseStudyPage : {
+        projects: ProjectsIndexPage,
+        experience: ExperiencePage,
+        skills: SkillsPage,
+        'open-source': OpenSourcePage,
+        contact: ContactPage,
+        'not-found': NotFoundPage,
+    }[route.key]
     const [activeMode, setActiveMode] = useState('site')
     const [hasOpenedStory, setHasOpenedStory] = useState(false)
     const [inspectorOpen, setInspectorOpen] = useState(false)
@@ -54,7 +72,7 @@ function App() {
 
     useEffect(() => {
         const checkMode = () => {
-            const nextMode = resolveViewMode(window.location.search, window.location.hash)
+            const nextMode = route.isStory ? 'story' : resolveViewMode(window.location.search, window.location.hash)
             setActiveMode(nextMode)
             if (nextMode === 'story') {
                 setHasOpenedStory(true)
@@ -70,14 +88,18 @@ function App() {
     }, [])
 
     const handleModeChange = useCallback((mode) => {
+        if (route.isStory && mode === 'site') return window.location.assign('/')
+        if (!overview && mode === 'story') return window.location.assign('/story')
         if (mode === 'story') {
             setHasOpenedStory(true)
         }
         setActiveMode(mode)
+        if (route.isStory && mode === 'site') return window.location.assign('/')
+        if (!overview && mode === 'story') return window.location.assign('/story')
         if (mode === 'story') {
             window.history.pushState(null, '', '?v=story')
         } else {
-            window.history.pushState(null, '', `?v=site${window.location.hash}`)
+            window.history.pushState(null, '', `?v=site${window.location.hash === '#story' ? '' : window.location.hash}`)
         }
     }, [])
 
@@ -180,11 +202,12 @@ function App() {
             </a>
 
             <div aria-hidden={storyOpen || undefined} inert={storyOpen ? '' : undefined}>
-                <RightScrollHUD />
+                {overview && <RightScrollHUD />}
 
-                <Navigation onOpenStory={() => handleModeChange('story')} />
+                <Navigation overview={overview} onOpenStory={() => handleModeChange('story')} />
 
                 <main id="main-content" className="relative">
+                    {overview ? <>
                     <Hero
                         onOpenStory={() => handleModeChange('story')}
                         onOpenAssistant={openAssistant}
@@ -194,9 +217,10 @@ function App() {
                     <Capabilities />
                     <RecentWork />
                     <Contact onOpenAssistant={openAssistant} />
+                    </> : <Page projectId={route.projectId} onOpenAssistant={openAssistant} />}
                 </main>
 
-                <Footer
+                <Footer overview={overview}
                     onOpenStory={() => handleModeChange('story')}
                     onOpenInspector={openInspector}
                     onOpenAssistant={openAssistant}

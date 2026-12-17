@@ -1,64 +1,18 @@
-import { Cpu, Database, Server, Smartphone } from 'lucide-react'
+import { ArrowUpRight, Cpu, Database, Server, Smartphone } from 'lucide-react'
+import { CAPABILITY_PILLARS } from '../data/portfolioData'
+
+const PILLAR_ICONS = {
+    'CAP-01': Database,
+    'CAP-02': Cpu,
+    'CAP-03': Server,
+    'CAP-04': Smartphone,
+}
 
 function Capabilities() {
-    const pillars = [
-        {
-            icon: Database,
-            code: 'CAP-01',
-            chipClass: 'bg-bottle text-ivory',
-            title: 'Full Stack & API Architecture',
-            description:
-                'Production-ready web applications with robust REST API layers, schema-first relational databases, and multi-tenant isolation.',
-            skills: [
-                'React, TypeScript & Vite',
-                'FastAPI, Django REST & Express',
-                'PostgreSQL, MySQL & Supabase',
-                'RBAC & Razorpay Subscriptions',
-            ],
-        },
-        {
-            icon: Cpu,
-            code: 'CAP-02',
-            chipClass: 'bg-vermilion text-ivory',
-            title: 'Applied AI & RAG Engineering',
-            description:
-                'Reliable AI integrated directly into user workflows — sub-second semantic search, citation provenance, and streaming token pipelines.',
-            skills: [
-                'RAG Pipelines & ChromaDB Vectors',
-                'OpenAI & Gemini API Integration',
-                'Streaming Chat & Citation Injection',
-                'Spaced Repetition & Quiz Engines',
-            ],
-        },
-        {
-            icon: Server,
-            code: 'CAP-03',
-            chipClass: 'bg-carbon-slate text-bed-lit',
-            title: 'Cloud & Container Infrastructure',
-            description:
-                'Containerized deployments, automated tenant provisioning, and reproducible continuous integration pipelines.',
-            skills: [
-                'Docker Multi-Container Orchestration',
-                'AWS EC2 & S3 Encrypted Snapshots',
-                'Nginx Reverse Proxy & SSL Automation',
-                'GitHub Actions CI/CD & Linux Admin',
-            ],
-        },
-        {
-            icon: Smartphone,
-            code: 'CAP-04',
-            chipClass: 'bg-ivory text-carbon',
-            title: 'Mobile & Field Operations',
-            description:
-                'Cross-platform field applications designed for real-world reliability, offline state caching, and location validation.',
-            skills: [
-                'React Native & Expo Ecosystem',
-                'GPS Validation & Geofencing',
-                'Firebase Cloud Messaging (FCM)',
-                'Offline Data Caching & Sync',
-            ],
-        },
-    ]
+    const pillars = CAPABILITY_PILLARS.map((item) => ({
+        ...item,
+        icon: PILLAR_ICONS[item.code] || Database,
+    }))
 
     return (
         <section id="capabilities" className="relative py-20 md:py-28 border-b-[1.5px] border-carbon">
@@ -67,9 +21,13 @@ function Capabilities() {
                     <h2 className="font-display font-extrabold uppercase text-4xl sm:text-6xl tracking-[-0.02em] text-carbon leading-none text-balance">
                         Core Engineering Disciplines
                     </h2>
-                    <p className="max-w-md text-base text-ink-secondary font-medium leading-relaxed text-pretty">
-                        End-to-end delivery from database schema design to high-availability cloud deployments.
-                    </p>
+                    <div className="max-w-md text-base text-ink-secondary font-medium leading-relaxed text-pretty">
+                        <p>End-to-end delivery from database schema design to high-availability cloud deployments.</p>
+                        <a href="/skills" className="mt-1.5 inline-flex items-center gap-1 font-mono text-xs font-semibold uppercase tracking-wider text-carbon hover:text-vermilion underline">
+                            <span>Complete Technical Stack</span>
+                            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </a>
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

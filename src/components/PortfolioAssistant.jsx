@@ -279,6 +279,7 @@ function PortfolioAssistant({ isOpen, onClose }) {
 
     const handleOpenProject = (projectId) => {
         handleClose()
+        if (window.location.pathname !== '/') return window.location.assign(`/projects/${projectId}`)
         const targetHash = `#project=${projectId}`
         if (window.location.hash !== targetHash) {
             window.location.hash = targetHash

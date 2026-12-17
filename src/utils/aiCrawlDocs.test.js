@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { matchRoute } from './router.js'
 import middleware from '../../middleware.js'
 import {
     ENTITY_IDS,
@@ -25,6 +26,21 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT_DIR = path.resolve(__dirname, '../..')
 
 describe('aiCrawlDocs & SEO foundation', () => {
+    it('resolves canonical pages and keeps error and archive URLs out of discovery', () => {
+        const xml = buildSitemapXml()
+        for (const route of INDEXABLE_ROUTES) {
+            assert.equal(matchRoute(route.path + '/?ref=test').meta, route)
+            assert.ok(xml.includes(`<loc>${route.canonical}</loc>`))
+            assert.ok(buildLlmsTxt().includes(route.canonical))
+            assert.ok(buildLlmsFullText().includes(route.canonical))
+        }
+        assert.equal(matchRoute('/projects/host').projectId, 'host')
+        assert.equal(matchRoute('/projects/missing').is404, true)
+        assert.equal(matchRoute('/story').meta.indexable, false)
+        assert.ok(!xml.includes('/story'))
+        assert.ok(!PERSON_IDENTITY.sameAs.includes('https://scritur.space'))
+    })
+
     it('keeps index.html metadata synchronized with centralized SEO config and Google verification', () => {
         const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8')
         assert.ok(html.includes(GOOGLE_SITE_VERIFICATION))
@@ -104,8 +120,6 @@ describe('aiCrawlDocs & SEO foundation', () => {
         assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/)
         assert.match(xml, /<loc>https:\/\/adarshakk\.vercel\.app\/<\/loc>/)
         assert.match(xml, /<lastmod>2026-12-17T17:33:51\+05:30<\/lastmod>/)
-        assert.match(xml, /<loc>https:\/\/adarshakk\.vercel\.app\/Adarsha_\.pdf<\/loc>/)
-        assert.match(xml, /<lastmod>2026-11-30T15:25:30\+05:30<\/lastmod>/)
 
         const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])
         assert.equal(locs.length, INDEXABLE_ROUTES.length)

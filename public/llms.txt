@@ -10,6 +10,20 @@
 - [Field Sales CRM (Live)](https://salestracking.edubricz.space/): Route optimization & institution visit tracking.
 - [RecruiterRisk (Live)](https://recruiter-risk.vercel.app): AI-driven recruiter trust & fraud verification platform.
 
+## Portfolio pages
+
+- [Home](https://adarshakk.vercel.app/)
+- [Projects](https://adarshakk.vercel.app/projects)
+- [Scritur AI](https://adarshakk.vercel.app/projects/scritur)
+- [Royal Epic](https://adarshakk.vercel.app/projects/royal-epic)
+- [HOST PaaS](https://adarshakk.vercel.app/projects/host)
+- [Sales CRM](https://adarshakk.vercel.app/projects/sales-tracking)
+- [GM-UNet MRI](https://adarshakk.vercel.app/projects/tumor-diagnosis)
+- [Experience](https://adarshakk.vercel.app/experience)
+- [Skills](https://adarshakk.vercel.app/skills)
+- [Open Source](https://adarshakk.vercel.app/open-source)
+- [Contact](https://adarshakk.vercel.app/contact)
+
 ## Core Facts
 - Current Role: Software Developer at Royal Epic Interior & Furniture (Aug 2026 – Present, Bengaluru)
 - Previous Experience: Full Stack Developer at Edubricz Technologies (Jan 2026 – Jul 2026, Bengaluru)

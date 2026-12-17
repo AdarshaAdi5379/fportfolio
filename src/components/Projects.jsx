@@ -730,6 +730,7 @@ function Projects() {
 
                                 <div className="pt-5 border-t-[1.5px] border-carbon flex flex-wrap items-center justify-between gap-4">
                                     <div className="flex flex-wrap items-center gap-3">
+                                        <a className="underline font-semibold" href={`/projects/${displayedProject.id}`}>Read full case study</a>
                                         {displayedProject.links.live && (
                                             <a
                                                 href={displayedProject.links.live}

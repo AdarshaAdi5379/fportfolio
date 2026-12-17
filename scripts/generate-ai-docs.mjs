@@ -40,13 +40,14 @@ export function resolveRouteLastmods() {
 export async function writePublicCrawlerFiles(
     targetDir = path.join(ROOT_DIR, 'public'),
     routeLastmods = resolveRouteLastmods(),
+    routes = INDEXABLE_ROUTES,
 ) {
     await fs.mkdir(targetDir, { recursive: true })
     await Promise.all([
         fs.writeFile(path.join(targetDir, 'llms.txt'), buildLlmsTxt(), 'utf8'),
         fs.writeFile(path.join(targetDir, 'llms-full.txt'), buildLlmsFullText(), 'utf8'),
         fs.writeFile(path.join(targetDir, 'robots.txt'), buildRobotsTxt(), 'utf8'),
-        fs.writeFile(path.join(targetDir, 'sitemap.xml'), buildSitemapXml(routeLastmods), 'utf8'),
+        fs.writeFile(path.join(targetDir, 'sitemap.xml'), buildSitemapXml(routeLastmods, routes), 'utf8'),
     ])
     return routeLastmods
 }

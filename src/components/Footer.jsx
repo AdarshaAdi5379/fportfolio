@@ -1,6 +1,6 @@
 import { ArrowUp, ArrowUpRight } from 'lucide-react'
 
-function Footer({ onOpenStory, onOpenInspector, onOpenAssistant }) {
+function Footer({ overview, onOpenStory, onOpenInspector, onOpenAssistant }) {
     const currentYear = new Date().getFullYear()
 
     const navLinks = [
@@ -28,6 +28,11 @@ function Footer({ onOpenStory, onOpenInspector, onOpenAssistant }) {
                         <p className="max-w-md text-sm text-ink-onDarkMuted leading-relaxed">
                             Crafting maintainable web platforms, container infrastructure, and practical AI systems built to hold under real production load.
                         </p>
+                        <nav aria-label="Portfolio pages" className="flex flex-wrap gap-4 mt-5 text-sm text-bed-lit underline">
+                            <a href="/projects">All case studies</a>
+                            <a href="/contact">Contact details</a>
+                            <a href="/story">3D archive</a>
+                        </nav>
                     </div>
 
                     {/* Navigation Column */}
@@ -39,7 +44,7 @@ function Footer({ onOpenStory, onOpenInspector, onOpenAssistant }) {
                             {navLinks.map((link) => (
                                 <li key={link.label}>
                                     <a
-                                        href={link.href}
+                                        href={overview ? link.href : '/' + link.href}
                                         className="text-sm text-ink-onDarkMuted hover:text-bed-lit transition-colors"
                                     >
                                         {link.label}
@@ -111,6 +116,7 @@ function Footer({ onOpenStory, onOpenInspector, onOpenAssistant }) {
                 {/* Bottom Bar */}
                 <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-ink-onDarkMuted">
                     <p suppressHydrationWarning>© {currentYear} Adarsha K K · React, Vite &amp; Tailwind CSS.</p>
+
                     <div className="flex items-center gap-5">
                         <button
                             type="button"
@@ -133,7 +139,7 @@ function Footer({ onOpenStory, onOpenInspector, onOpenAssistant }) {
                         >
                             3D Archive
                         </button>
-                        <a href="#hero" className="inline-flex items-center gap-1 text-bed-lit hover:underline group">
+                        <a href={overview ? '#hero' : '/'} className="inline-flex items-center gap-1 text-bed-lit hover:underline group">
                             <span>Back to Top</span>
                             <ArrowUp className="w-3.5 h-3.5 transition-transform duration-300 [transition-timing-function:var(--ease-fluid)] group-hover:-translate-y-0.5" aria-hidden="true" />
                         </a>

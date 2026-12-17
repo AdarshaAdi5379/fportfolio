@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { FileDown, Menu, X } from 'lucide-react'
+import { usePresence } from '../hooks/usePresence'
+import { computeSkewedClipPolygon } from '../utils/motion'
 
 const NAV_LINKS = [
     { id: 'projects', label: 'Work', href: '#projects' },
@@ -12,6 +14,27 @@ const NAV_LINKS = [
 function Navigation({ onOpenStory }) {
     const [open, setOpen] = useState(false)
     const [activeSection, setActiveSection] = useState('')
+    const [clipPoly, setClipPoly] = useState({ opacity: 0, polygon: computeSkewedClipPolygon(null) })
+    const railRef = useRef(null)
+    const tabRefs = useRef({})
+    const drawerPresence = usePresence(open, 260)
+
+    const syncIndicator = useCallback(() => {
+        const activeEl = activeSection ? tabRefs.current[activeSection] : null
+        if (!activeEl) {
+            setClipPoly((prev) => ({ ...prev, opacity: 0 }))
+            return
+        }
+        setClipPoly({
+            opacity: 1,
+            polygon: computeSkewedClipPolygon({
+                x: activeEl.offsetLeft,
+                y: activeEl.offsetTop,
+                width: activeEl.offsetWidth,
+                height: activeEl.offsetHeight,
+            }),
+        })
+    }, [activeSection])
 
     useEffect(() => {
         const onScroll = () => {
@@ -32,6 +55,12 @@ function Navigation({ onOpenStory }) {
     }, [])
 
     useEffect(() => {
+        syncIndicator()
+        window.addEventListener('resize', syncIndicator)
+        return () => window.removeEventListener('resize', syncIndicator)
+    }, [syncIndicator])
+
+    useEffect(() => {
         if (!open) return undefined
         const onKeyDown = (e) => {
             if (e.key === 'Escape') setOpen(false)
@@ -50,35 +79,54 @@ function Navigation({ onOpenStory }) {
                     {/* Boxed Timetable Brand Plate */}
                     <a
                         href="#hero"
-                        className="inline-flex flex-col border-[1.5px] border-carbon px-3 py-1 bg-bed hover:bg-ivory transition-colors"
+                        className="inline-flex flex-col border-[1.5px] border-carbon px-3 py-1 bg-bed hover:bg-ivory transition-colors duration-200"
                     >
-                        <span className="font-display font-extrabold text-lg sm:text-xl leading-none tracking-tight uppercase text-carbon">
-                            Adarsha K K
-                        </span>
-                        <span className="font-mono text-[10px] leading-tight uppercase tracking-wider text-ink-secondary">
-                            Full-Stack &amp; Systems
+                        <span className="tactile-inner flex flex-col">
+                            <span className="font-display font-extrabold text-lg sm:text-xl leading-none tracking-tight uppercase text-carbon">
+                                Adarsha K K
+                            </span>
+                            <span className="font-mono text-[10px] leading-tight uppercase tracking-wider text-ink-secondary">
+                                Full-Stack &amp; Systems
+                            </span>
                         </span>
                     </a>
 
-                    {/* Desktop Raked Timetable Tabs */}
-                    <div className="hidden md:flex items-center">
+                    {/* Desktop Raked Timetable Tabs with Dual-Layer Clipped Parallelogram Carriage */}
+                    <div ref={railRef} className="hidden md:flex relative items-center">
                         {NAV_LINKS.map((link, idx) => {
                             const isActive = activeSection === link.id
                             return (
                                 <a
                                     key={link.label}
+                                    ref={(el) => {
+                                        tabRefs.current[link.id] = el
+                                    }}
                                     href={link.href}
                                     aria-current={isActive ? 'location' : undefined}
-                                    className={`rake-box ${idx > 0 ? '-ml-[1.5px]' : ''} border-[1.5px] border-carbon px-4 py-1.5 font-display text-sm font-bold uppercase tracking-wider transition-colors ${
-                                        isActive
-                                            ? 'bg-carbon text-bed-lit z-10'
-                                            : 'bg-bed text-carbon hover:bg-ivory'
-                                    }`}
+                                    className={`rake-box relative ${idx > 0 ? '-ml-[1.5px]' : ''} border-[1.5px] border-carbon bg-bed text-carbon hover:bg-ivory px-4 py-1.5 font-display text-sm font-bold uppercase tracking-wider transition-colors duration-200`}
                                 >
-                                    <span className="rake-unskew block">{link.label}</span>
+                                    <span className="rake-unskew tactile-inner block">{link.label}</span>
                                 </a>
                             )
                         })}
+
+                        <div
+                            aria-hidden="true"
+                            className="raked-clip-overlay pointer-events-none absolute inset-0 flex items-center z-10"
+                            style={{
+                                opacity: clipPoly.opacity,
+                                clipPath: clipPoly.polygon,
+                            }}
+                        >
+                            {NAV_LINKS.map((link, idx) => (
+                                <span
+                                    key={link.label}
+                                    className={`rake-box ${idx > 0 ? '-ml-[1.5px]' : ''} border-[1.5px] border-carbon bg-carbon text-bed-lit px-4 py-1.5 font-display text-sm font-bold uppercase tracking-wider`}
+                                >
+                                    <span className="rake-unskew block">{link.label}</span>
+                                </span>
+                            ))}
+                        </div>
                     </div>
 
                     {/* Right Utility Actions */}
@@ -86,35 +134,42 @@ function Navigation({ onOpenStory }) {
                         <a
                             href="/Adarsha_.pdf"
                             download
-                            className="hidden sm:inline-flex items-center gap-1.5 border-[1.5px] border-carbon bg-ivory px-3.5 py-2 font-display text-sm font-bold uppercase tracking-wider text-carbon hover:bg-ivory-warm transition-colors"
+                            className="hidden sm:inline-flex items-center gap-1.5 border-[1.5px] border-carbon bg-ivory px-3.5 py-2 font-display text-sm font-bold uppercase tracking-wider text-carbon hover:bg-ivory-warm transition-colors duration-200"
                         >
-                            <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>Resume</span>
+                            <span className="tactile-inner inline-flex items-center gap-1.5">
+                                <FileDown className="action-down w-3.5 h-3.5" aria-hidden="true" />
+                                <span>Resume</span>
+                            </span>
                         </a>
 
                         <a
                             href="#contact"
-                            className="hidden sm:inline-flex rake-box border-[1.5px] border-carbon bg-carbon px-4 py-2 font-display text-sm font-bold uppercase tracking-wider text-bed-lit hover:bg-carbon-slate transition-colors"
+                            className="hidden sm:inline-flex rake-box border-[1.5px] border-carbon bg-carbon px-4 py-2 font-display text-sm font-bold uppercase tracking-wider text-bed-lit hover:bg-carbon-slate transition-colors duration-200"
                         >
-                            <span className="rake-unskew block">Hire / Contract</span>
+                            <span className="rake-unskew tactile-inner block">Hire / Contract</span>
                         </a>
 
                         <button
                             type="button"
                             onClick={() => setOpen(!open)}
                             aria-expanded={open}
-                            className="w-11 h-11 flex items-center justify-center border-[1.5px] border-carbon bg-ivory text-carbon md:hidden hover:bg-ivory-warm transition-colors cursor-pointer"
+                            className="w-11 h-11 flex items-center justify-center border-[1.5px] border-carbon bg-ivory text-carbon md:hidden hover:bg-ivory-warm transition-colors duration-200 cursor-pointer"
                             aria-label={open ? 'Close Menu' : 'Open Menu'}
                         >
-                            {open ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
+                            <span className="tactile-inner flex items-center justify-center">
+                                {open ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
+                            </span>
                         </button>
                     </div>
                 </nav>
             </header>
 
-            {/* Mobile Drawer */}
-            {open && (
-                <div className="fixed inset-0 z-40 bg-carbon text-ivory md:hidden flex flex-col justify-center px-6 pt-16">
+            {/* Mobile Drawer with Fluid Curtain Presence */}
+            {drawerPresence.isMounted && (
+                <div
+                    data-state={drawerPresence.dataState}
+                    className="fluid-drawer fixed inset-0 z-40 bg-carbon text-ivory md:hidden flex flex-col justify-center px-6 pt-16"
+                >
                     <div className="space-y-3 max-w-sm mx-auto w-full">
                         {NAV_LINKS.map((link, idx) => {
                             const isActive = activeSection === link.id
@@ -124,7 +179,8 @@ function Navigation({ onOpenStory }) {
                                     href={link.href}
                                     aria-current={isActive ? 'location' : undefined}
                                     onClick={() => setOpen(false)}
-                                    className={`flex items-center justify-between py-3 px-4 border-[1.5px] transition-colors font-display text-2xl font-bold uppercase tracking-wide ${
+                                    style={{ '--item-idx': idx }}
+                                    className={`drawer-item-enter flex items-center justify-between py-3 px-4 border-[1.5px] transition-colors duration-200 font-display text-2xl font-bold uppercase tracking-wide ${
                                         isActive
                                             ? 'border-bed-lit bg-bed text-carbon'
                                             : 'border-ivory/25 text-ivory hover:border-bed-lit'
@@ -136,12 +192,15 @@ function Navigation({ onOpenStory }) {
                             )
                         })}
 
-                        <div className="pt-4 grid grid-cols-1 gap-3">
+                        <div
+                            style={{ '--item-idx': NAV_LINKS.length }}
+                            className="drawer-item-enter pt-4 grid grid-cols-1 gap-3"
+                        >
                             <a
                                 href="/Adarsha_.pdf"
                                 download
                                 onClick={() => setOpen(false)}
-                                className="inline-flex items-center justify-center gap-2 w-full bg-bed py-3.5 font-display text-base font-bold uppercase tracking-wider text-carbon hover:bg-bed-lit transition-colors"
+                                className="inline-flex items-center justify-center gap-2 w-full bg-bed py-3.5 font-display text-base font-bold uppercase tracking-wider text-carbon hover:bg-bed-lit transition-colors duration-200"
                             >
                                 <FileDown className="w-4 h-4" aria-hidden="true" />
                                 <span>Download Resume (PDF)</span>
@@ -152,7 +211,7 @@ function Navigation({ onOpenStory }) {
                                     setOpen(false)
                                     onOpenStory?.()
                                 }}
-                                className="inline-flex items-center justify-center gap-2 w-full border-[1.5px] border-ivory/40 py-3 font-display text-base font-bold uppercase tracking-wider text-ivory hover:border-bed-lit transition-colors cursor-pointer"
+                                className="inline-flex items-center justify-center gap-2 w-full border-[1.5px] border-ivory/40 py-3 font-display text-base font-bold uppercase tracking-wider text-ivory hover:border-bed-lit transition-colors duration-200 cursor-pointer"
                             >
                                 <span>Open 3D Story Archive</span>
                             </button>

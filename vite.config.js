@@ -39,15 +39,17 @@ function localChatApiPlugin() {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), localChatApiPlugin()],
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          three: ['three'],
+  build: isSsrBuild
+    ? undefined
+    : {
+        rollupOptions: {
+          output: {
+            manualChunks: {
+              three: ['three'],
+            },
+          },
         },
       },
-    },
-  },
-})
+}))

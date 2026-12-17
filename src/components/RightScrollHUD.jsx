@@ -47,7 +47,7 @@ function RightScrollHUD() {
                         className="group flex items-center gap-2 py-0.5"
                     >
                         <span
-                            className={`font-mono text-[10px] tabular-nums transition-colors ${
+                            className={`font-mono text-[10px] tabular-nums transition-all duration-300 [transition-timing-function:var(--ease-fluid-soft)] ${
                                 isActive
                                     ? 'bg-carbon text-bed-lit px-1.5 py-0.5 font-semibold'
                                     : 'text-carbon/75 group-hover:text-carbon'
@@ -56,10 +56,10 @@ function RightScrollHUD() {
                             {sec.number}
                         </span>
                         <span
-                            className={`block transition-all ${
+                            className={`block transition-all duration-500 [transition-timing-function:var(--ease-fluid-soft)] ${
                                 isActive
-                                    ? 'w-4 h-[2px] bg-carbon'
-                                    : 'w-2 h-[1.5px] bg-carbon/45 group-hover:w-3 group-hover:bg-carbon'
+                                    ? 'w-5 h-[2px] bg-carbon'
+                                    : 'w-2 h-[1.5px] bg-carbon/45 group-hover:w-3.5 group-hover:bg-carbon'
                             }`}
                         />
                     </a>

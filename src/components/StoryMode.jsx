@@ -1,20 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
+import { usePresence } from '../hooks/usePresence'
 import { playClickSound, playToneChord } from '../utils/sound'
 import StoryCanvas from './StoryCanvas'
 
 function StoryMode({ isOpen, onClose, soundEnabled, toggleSound }) {
     const [currentStep, setCurrentStep] = useState(0)
-    const [isTransitioning, setIsTransitioning] = useState(false)
+    const [chapterDirection, setChapterDirection] = useState(1)
     const [autoSpin, setAutoSpin] = useState(() =>
         typeof window !== 'undefined'
             ? !window.matchMedia('(prefers-reduced-motion: reduce)').matches
             : true,
     )
+    const presence = usePresence(isOpen, 260)
     const lastChapterChangeRef = useRef(0)
     const wheelAccumRef = useRef(0)
     const wheelIdleTimerRef = useRef(null)
-    const transitionTimerRef = useRef(null)
     const stepRef = useRef(currentStep)
     const soundRef = useRef(soundEnabled)
     const onCloseRef = useRef(onClose)
@@ -71,10 +72,8 @@ function StoryMode({ isOpen, onClose, soundEnabled, toggleSound }) {
             playClickSound(soundRef.current)
             lastChapterChangeRef.current = Date.now()
             wheelAccumRef.current = 0
-            setIsTransitioning(true)
+            setChapterDirection(idx > stepRef.current ? 1 : -1)
             setCurrentStep(idx)
-            clearTimeout(transitionTimerRef.current)
-            transitionTimerRef.current = setTimeout(() => setIsTransitioning(false), 180)
         }
     }
 
@@ -97,7 +96,6 @@ function StoryMode({ isOpen, onClose, soundEnabled, toggleSound }) {
         document.body.style.overflow = 'hidden'
         return () => {
             document.body.style.overflow = prevOverflow
-            clearTimeout(transitionTimerRef.current)
             clearTimeout(wheelIdleTimerRef.current)
         }
     }, [isOpen])
@@ -171,7 +169,7 @@ function StoryMode({ isOpen, onClose, soundEnabled, toggleSound }) {
         }
     }, [isOpen])
 
-    if (!isOpen) return null
+    if (!presence.isMounted) return null
 
     const chapter = chapters[currentStep]
 
@@ -180,7 +178,8 @@ function StoryMode({ isOpen, onClose, soundEnabled, toggleSound }) {
             role="dialog"
             aria-modal="true"
             aria-label="3D Systems Archive"
-            className="fixed inset-0 z-[60] flex flex-col justify-between px-5 py-4 sm:px-8 sm:py-6 md:px-12 md:py-7 bg-carbon text-ivory select-none overflow-hidden touch-none"
+            data-state={presence.dataState}
+            className="fluid-scrim fixed inset-0 z-[60] flex flex-col justify-between px-5 py-4 sm:px-8 sm:py-6 md:px-12 md:py-7 bg-carbon text-ivory select-none overflow-hidden touch-none"
         >
             <StoryCanvas chapterIndex={currentStep} autoSpin={autoSpin} />
 
@@ -240,42 +239,44 @@ function StoryMode({ isOpen, onClose, soundEnabled, toggleSound }) {
 
             {/* Solid Opaque Carbon Reading Plate */}
             <main className="relative z-10 max-w-3xl mx-auto my-auto w-full">
-                <div
-                    className={`bg-carbon/90 border-[1.5px] border-ivory/30 p-5 sm:p-7 transition-all duration-200 ease-out transform ${
-                        isTransitioning ? 'opacity-70 translate-y-2' : 'opacity-100 translate-y-0'
-                    }`}
-                >
-                    <h2 className="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-ivory leading-[0.98] mb-3 text-balance">
-                        {chapter.title}
-                    </h2>
+                <div className="bg-carbon/90 border-[1.5px] border-ivory/30 p-5 sm:p-7 overflow-hidden">
+                    <div
+                        key={chapter.number}
+                        style={{ '--slide-dir': chapterDirection }}
+                        className="slide-rack-content"
+                    >
+                        <h2 className="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-ivory leading-[0.98] mb-3 text-balance">
+                            {chapter.title}
+                        </h2>
 
-                    <p className="font-sans text-sm sm:text-base font-semibold text-bed-lit mb-4">
-                        {chapter.subtitle}
-                    </p>
+                        <p className="font-sans text-sm sm:text-base font-semibold text-bed-lit mb-4">
+                            {chapter.subtitle}
+                        </p>
 
-                    <p className="text-sm sm:text-base text-ink-onDarkMuted leading-relaxed mb-6">
-                        {chapter.body}
-                    </p>
+                        <p className="text-sm sm:text-base text-ink-onDarkMuted leading-relaxed mb-6">
+                            {chapter.body}
+                        </p>
 
-                    <div className="flex flex-wrap items-center justify-between gap-6 pt-5 border-t border-ivory/20">
-                        <div className="flex flex-wrap gap-2">
-                            {chapter.tags.map((tag) => (
-                                <span
-                                    key={tag}
-                                    className="font-mono text-xs px-2.5 py-1 border border-ivory/25 bg-carbon-slate text-ivory"
-                                >
-                                    {tag}
+                        <div className="flex flex-wrap items-center justify-between gap-6 pt-5 border-t border-ivory/20">
+                            <div className="flex flex-wrap gap-2">
+                                {chapter.tags.map((tag) => (
+                                    <span
+                                        key={tag}
+                                        className="font-mono text-xs px-2.5 py-1 border border-ivory/25 bg-carbon-slate text-ivory"
+                                    >
+                                        {tag}
+                                    </span>
+                                ))}
+                            </div>
+
+                            <div className="font-mono text-right">
+                                <span className="text-[10px] text-ink-onDarkMuted uppercase tracking-wider block">
+                                    {chapter.stats.label}
                                 </span>
-                            ))}
-                        </div>
-
-                        <div className="font-mono text-right">
-                            <span className="text-[10px] text-ink-onDarkMuted uppercase tracking-wider block">
-                                {chapter.stats.label}
-                            </span>
-                            <span className="font-display text-2xl font-bold uppercase text-bed-lit tabular-nums">
-                                {chapter.stats.value}
-                            </span>
+                                <span className="font-display text-2xl font-bold uppercase text-bed-lit tabular-nums">
+                                    {chapter.stats.value}
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -294,7 +295,7 @@ function StoryMode({ isOpen, onClose, soundEnabled, toggleSound }) {
                             aria-current={idx === currentStep ? 'step' : undefined}
                         >
                             <span
-                                className={`block h-2 transition-all duration-200 ${
+                                className={`block h-2 transition-all duration-500 [transition-timing-function:var(--ease-fluid-soft)] ${
                                     idx === currentStep
                                         ? 'w-12 bg-bed-lit'
                                         : 'w-4 bg-ivory/25 group-hover:bg-ivory/50'

@@ -51,19 +51,24 @@ function Experience() {
     return (
         <section id="experience" className="relative py-20 md:py-28 border-b-[1.5px] border-carbon">
             <div className="shell">
-                <div className="mb-12 md:mb-16 flex flex-col justify-between gap-4 md:flex-row md:items-end border-b-[1.5px] border-carbon pb-6">
-                    <h2 className="font-display font-extrabold uppercase text-4xl sm:text-6xl tracking-[-0.02em] text-carbon leading-none">
+                <div data-fluid-rule className="mb-12 md:mb-16 flex flex-col justify-between gap-4 md:flex-row md:items-end border-b-[1.5px] border-carbon pb-6">
+                    <h2 className="font-display font-extrabold uppercase text-4xl sm:text-6xl tracking-[-0.02em] text-carbon leading-none text-balance">
                         Production Track Record
                     </h2>
-                    <p className="max-w-md text-sm sm:text-base text-ink-secondary font-medium leading-snug">
+                    <p className="max-w-md text-base text-ink-secondary font-medium leading-relaxed text-pretty">
                         Demonstrated ownership delivering commercial storefronts, internal ERPs, and cloud container infrastructure.
                     </p>
                 </div>
 
                 {/* Role Timetable Plates */}
                 <div className="space-y-8">
-                    {roles.map((item) => (
-                        <article key={item.company} className="border-[1.5px] border-carbon">
+                    {roles.map((item, idx) => (
+                        <article
+                            key={item.company}
+                            data-fluid-item
+                            style={{ '--stagger': idx }}
+                            className="border-[1.5px] border-carbon"
+                        >
                             {/* Carbon Header Bar */}
                             <div className="bg-carbon text-ivory px-6 sm:px-8 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
                                 <div>
@@ -95,7 +100,7 @@ function Experience() {
                             <div className="bg-ivory p-6 sm:p-8">
                                 <ul className="space-y-3 mb-6">
                                     {item.highlights.map((point, pIdx) => (
-                                        <li key={pIdx} className="flex items-start gap-2.5 text-sm sm:text-base text-ink-secondary leading-relaxed">
+                                        <li key={pIdx} className="flex items-start gap-2.5 text-base text-ink-secondary leading-relaxed text-pretty">
                                             <CheckCircle2 className="w-4 h-4 text-bottle mt-1 flex-shrink-0" aria-hidden="true" />
                                             <span>{point}</span>
                                         </li>

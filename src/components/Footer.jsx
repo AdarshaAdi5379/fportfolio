@@ -110,7 +110,7 @@ function Footer({ onOpenStory, onOpenInspector, onOpenAssistant }) {
 
                 {/* Bottom Bar */}
                 <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-ink-onDarkMuted">
-                    <p>© {currentYear} Adarsha K K · React, Vite &amp; Tailwind CSS.</p>
+                    <p suppressHydrationWarning>© {currentYear} Adarsha K K · React, Vite &amp; Tailwind CSS.</p>
                     <div className="flex items-center gap-5">
                         <button
                             type="button"
@@ -133,9 +133,9 @@ function Footer({ onOpenStory, onOpenInspector, onOpenAssistant }) {
                         >
                             3D Archive
                         </button>
-                        <a href="#hero" className="inline-flex items-center gap-1 text-bed-lit hover:underline">
+                        <a href="#hero" className="inline-flex items-center gap-1 text-bed-lit hover:underline group">
                             <span>Back to Top</span>
-                            <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+                            <ArrowUp className="w-3.5 h-3.5 transition-transform duration-300 [transition-timing-function:var(--ease-fluid)] group-hover:-translate-y-0.5" aria-hidden="true" />
                         </a>
                     </div>
                 </div>

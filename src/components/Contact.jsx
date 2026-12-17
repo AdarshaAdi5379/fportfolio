@@ -35,18 +35,18 @@ function Contact({ onOpenAssistant }) {
     return (
         <section id="contact" className="relative py-20 md:py-28">
             <div className="shell">
-                <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end border-b-[1.5px] border-carbon pb-6">
-                    <h2 className="font-display font-extrabold uppercase text-4xl sm:text-6xl tracking-[-0.02em] text-carbon leading-none">
+                <div data-fluid-rule className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end border-b-[1.5px] border-carbon pb-6">
+                    <h2 className="font-display font-extrabold uppercase text-4xl sm:text-6xl tracking-[-0.02em] text-carbon leading-none text-balance">
                         Hire Or Start A Contract
                     </h2>
-                    <p className="max-w-md text-sm sm:text-base text-ink-secondary font-medium leading-snug">
+                    <p className="max-w-md text-base text-ink-secondary font-medium leading-relaxed text-pretty">
                         Open to full-time software engineering roles, founding engineer positions, and technical builds.
                     </p>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                     {/* Carbon Contact Board (8 cols) */}
-                    <div className="lg:col-span-8 carbon-plate p-6 sm:p-8 flex flex-col justify-between gap-6">
+                    <div data-fluid-item style={{ '--stagger': 0 }} className="lg:col-span-8 carbon-plate p-6 sm:p-8 flex flex-col justify-between gap-6">
                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ivory/20 pb-3">
                             <span className="font-display text-lg font-bold uppercase tracking-wider text-bed-lit">
                                 Direct Dispatch Channels
@@ -68,7 +68,7 @@ function Contact({ onOpenAssistant }) {
 
                         {/* Email Row */}
                         <div className="space-y-2">
-                            <span className="font-mono text-[11px] uppercase tracking-wider text-ink-onDarkMuted block">
+                            <span className="font-mono text-xs uppercase tracking-wider text-ink-onDarkMuted block">
                                 Direct Email
                             </span>
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-ivory text-carbon border-[1.5px] border-carbon p-4">
@@ -83,7 +83,7 @@ function Contact({ onOpenAssistant }) {
                                         type="button"
                                         onClick={handleCopy}
                                         aria-live="polite"
-                                        className="inline-flex items-center gap-1.5 border-[1.5px] border-carbon bg-ivory-warm px-3.5 py-2 font-display text-xs font-bold uppercase tracking-wider text-carbon hover:bg-bed transition-colors cursor-pointer"
+                                        className={`inline-flex items-center gap-1.5 border-[1.5px] border-carbon bg-ivory-warm px-3.5 py-2 font-display text-xs font-bold uppercase tracking-wider text-carbon hover:bg-bed transition-colors cursor-pointer ${copied ? 'copy-confirmed' : ''}`}
                                     >
                                         {copied ? <Check className="w-3.5 h-3.5 text-bottle" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
                                         <span>{copied ? 'Copied' : 'Copy'}</span>
@@ -101,7 +101,7 @@ function Contact({ onOpenAssistant }) {
 
                         {/* Phone Row */}
                         <div className="space-y-2">
-                            <span className="font-mono text-[11px] uppercase tracking-wider text-ink-onDarkMuted block">
+                            <span className="font-mono text-xs uppercase tracking-wider text-ink-onDarkMuted block">
                                 Telephone / WhatsApp
                             </span>
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-ivory text-carbon border-[1.5px] border-carbon p-4">
@@ -154,7 +154,7 @@ function Contact({ onOpenAssistant }) {
                     </div>
 
                     {/* Availability Notes Pane (4 cols) */}
-                    <aside className="lg:col-span-4 ivory-pane p-6 sm:p-8 flex flex-col justify-between gap-6">
+                    <aside data-fluid-item style={{ '--stagger': 1 }} className="lg:col-span-4 ivory-pane p-6 sm:p-8 flex flex-col justify-between gap-6">
                         <div>
                             <div className="flex items-center justify-between pb-3 border-b-[1.5px] border-carbon mb-5">
                                 <span className="font-display text-lg font-bold uppercase tracking-wider text-carbon">
@@ -188,10 +188,10 @@ function Contact({ onOpenAssistant }) {
                         <a
                             href="/Adarsha_.pdf"
                             download
-                            className="rake-box inline-flex items-center justify-center w-full bg-carbon py-3.5 text-bed-lit hover:bg-carbon-slate transition-colors border-[1.5px] border-carbon"
+                            className="rake-box inline-flex items-center justify-center w-full bg-carbon py-3.5 text-bed-lit hover:bg-carbon-slate transition-colors duration-200 border-[1.5px] border-carbon"
                         >
-                            <span className="rake-unskew inline-flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider">
-                                <FileDown className="w-4 h-4" aria-hidden="true" />
+                            <span className="rake-unskew tactile-inner inline-flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider">
+                                <FileDown className="action-down w-4 h-4" aria-hidden="true" />
                                 <span>Download Resume (PDF)</span>
                             </span>
                         </a>

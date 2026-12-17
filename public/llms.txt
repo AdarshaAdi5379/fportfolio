@@ -1,0 +1,24 @@
+# Adarsha K K — Full-Stack Software Engineer, AI Engineer & Systems Architect
+
+> End-to-end production portfolio of Adarsha K K (Bengaluru, India): commercial 22-module ERPs, multi-tenant AWS/Docker infrastructure (70+ containers), live RAG AI systems (scritur.space), and 29 open-source repositories.
+
+## Key Resources
+- [Full AI-Readable Dossier](https://adarsha-kk-port.vercel.app/llms-full.txt): Complete structured Markdown of all experience, case studies, metrics, GitHub repositories, education, and stack.
+- [Portfolio Homepage](https://adarsha-kk-port.vercel.app/): Interactive timetable portfolio with case-study deep dives and live telemetry.
+- [Resume PDF](https://adarsha-kk-port.vercel.app/Adarsha_.pdf): Downloadable CV.
+- [Scritur AI (Live Product)](https://scritur.space): Production AI learning & RAG platform (20+ daily active users).
+- [Field Sales CRM (Live)](https://salestracking.edubricz.space/): Route optimization & institution visit tracking.
+- [RecruiterRisk (Live)](https://recruiter-risk.vercel.app): AI-driven recruiter trust & fraud verification platform.
+
+## Core Facts
+- Current Role: Software Developer at Royal Epic Interior & Furniture (Aug 2026 – Present, Bengaluru)
+- Previous Experience: Full Stack Developer at Edubricz Technologies (Jan 2026 – Jul 2026, Bengaluru)
+- Education: B.E. in Computer Science & Engineering, PESITM (2022–2026), 8.0 / 10 CGPA
+- Award & Publication: Pine Labs AWS Hackathon 1st Place Winner (PayStream); IJSREM Nov 2025 (GM-UNet MRI Segmentation)
+- Availability: Open to full-time Software Engineer, Full-Stack, AI Engineer, and Founding Engineer roles (India or global remote) and scoped technical contracts
+
+## Direct Contact
+- Email: adarshakk1234@gmail.com
+- Phone / WhatsApp: +91 8050790981
+- GitHub: https://github.com/AdarshaAdi5379
+- LinkedIn: https://linkedin.com/in/adarshakk

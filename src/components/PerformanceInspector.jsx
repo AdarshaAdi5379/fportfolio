@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Activity, Cpu, Layers, Server, X, Zap } from 'lucide-react'
+import { usePresence } from '../hooks/usePresence'
 
 function PerformanceInspector({ isOpen, onClose }) {
     const [fps, setFps] = useState(60)
     const [domCount, setDomCount] = useState(0)
     const [memUsage, setMemUsage] = useState(null)
     const [viewport, setViewport] = useState({ w: 0, h: 0, dpr: 1 })
+    const presence = usePresence(isOpen, 250)
 
     useEffect(() => {
         if (!isOpen) return undefined
@@ -53,18 +55,20 @@ function PerformanceInspector({ isOpen, onClose }) {
         }
     }, [isOpen, onClose])
 
-    if (!isOpen) return null
+    if (!presence.isMounted) return null
 
     return (
         <div
             role="dialog"
             aria-modal="true"
             data-lenis-prevent
-            className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-carbon/80 backdrop-blur-sm"
+            data-state={presence.dataState}
+            className="fluid-scrim fixed inset-0 z-[60] flex items-center justify-center p-4 bg-carbon/80"
             onClick={onClose}
         >
             <div
-                className="relative w-full max-w-xl border-2 border-carbon bg-ivory text-carbon animate-modal-in"
+                data-state={presence.dataState}
+                className="fluid-sheet relative w-full max-w-xl border-2 border-carbon bg-ivory text-carbon"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Carbon Header */}

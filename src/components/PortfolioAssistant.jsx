@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { usePresence } from '../hooks/usePresence'
 import {
     ArrowUpRight,
     FileDown,
@@ -208,6 +209,7 @@ function PortfolioAssistant({ isOpen, onClose }) {
     const [input, setInput] = useState('')
     const [isStreaming, setIsStreaming] = useState(false)
     const [statusNotice, setStatusNotice] = useState(null)
+    const presence = usePresence(isOpen, 250)
 
     const modalRef = useRef(null)
     const closeButtonRef = useRef(null)
@@ -241,10 +243,7 @@ function PortfolioAssistant({ isOpen, onClose }) {
         if (!isOpen) return undefined
 
         previousFocusRef.current = document.activeElement
-
-        const focusTimer = setTimeout(() => {
-            inputRef.current?.focus()
-        }, 10)
+        inputRef.current?.focus({ preventScroll: true })
 
         const handleKeyDown = (event) => {
             if (event.key === 'Escape') {
@@ -255,7 +254,6 @@ function PortfolioAssistant({ isOpen, onClose }) {
 
         window.addEventListener('keydown', handleKeyDown)
         return () => {
-            clearTimeout(focusTimer)
             window.removeEventListener('keydown', handleKeyDown)
             if (
                 previousFocusRef.current &&
@@ -407,8 +405,6 @@ function PortfolioAssistant({ isOpen, onClose }) {
         submitMessage(input)
     }
 
-    if (!isOpen) return null
-
     const statusBadgeText =
         statusNotice?.code === 'NO_API_KEYS' ? 'STANDBY' : 'ONLINE'
 
@@ -417,9 +413,12 @@ function PortfolioAssistant({ isOpen, onClose }) {
             ref={modalRef}
             role="dialog"
             aria-modal="false"
+            aria-hidden={!isOpen || undefined}
+            inert={!isOpen ? '' : undefined}
             aria-labelledby="portfolio-assistant-title"
             data-lenis-prevent
-            className="fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-5 sm:right-5 z-[55] w-auto sm:w-[420px] md:w-[440px] h-[min(78dvh,600px)] bg-ivory border-2 border-carbon flex flex-col animate-modal-in overflow-hidden"
+            data-state={presence.dataState}
+            className="fluid-assistant fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-5 sm:right-5 z-[55] w-auto sm:w-[420px] md:w-[440px] h-[min(78dvh,600px)] bg-ivory border-2 border-carbon flex flex-col overflow-hidden"
         >
             {/* Carbon Header */}
             <div className="bg-carbon text-ivory px-4 py-3 border-b-2 border-carbon flex items-center justify-between gap-2 shrink-0">
@@ -497,7 +496,7 @@ function PortfolioAssistant({ isOpen, onClose }) {
                         return (
                             <div
                                 key={msg.id}
-                                className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
+                                className={`${msg.id !== 'welcome' ? 'chat-msg-enter ' : ''}flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
                             >
                                 <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-secondary mb-1">
                                     {isUser ? 'Visitor' : 'Portfolio Assistant'}

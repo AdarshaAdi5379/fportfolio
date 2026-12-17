@@ -274,3 +274,34 @@ GROQ_MODEL=openai/gpt-oss-20b
 - **Headless Chrome Audit (`vite preview`, `1440×900`):**
   - Bottom-right launcher & `440×590px` widget verified; `2×2` quick prompts rendered in `2` rows; `hasGroqText: false`, `hasOpenRouterText: false`; `Input placeholder: null`; dock buttons `["SPECS","TIMETABLE","3D ARCHIVE","Mute","Scroll to top"]`; close/reopen preserved history; **Clear** and page reload reset cleanly; `0` console/runtime errors.
 - **Git Status:** Changes are local across `api/_knowledgeBase.js`, `api/_rag.js`, `api/_portfolioContext.js`, `api/_chatCore.js`, `api/chat.js`, `api/chat.test.js`, `src/App.jsx`, `src/components/FloatingDock.jsx`, `src/components/PortfolioAssistant.jsx`, and `session.md`.
+
+---
+
+## 7. Motion & Typography Refinement — Session 4 (December 7, 2026)
+
+**Goal:** Add restrained premium motion and improve typography while preserving the existing portfolio UI and its goldenrod/carbon visual system.
+
+### 7.1 Motion & Type Changes
+
+- `src/components/Hero.jsx` and `src/index.css`:
+  - Added a one-time clipped reveal for the production board when it first enters view.
+  - Added a slow gold signal trace that runs only while the board is visible and the browser tab is active; it pauses offscreen or when the page is hidden.
+  - Rescaled the hero heading with a responsive `clamp()` type size and prevented production status labels from wrapping.
+- `src/components/Projects.jsx`:
+  - Added a brief, subtle slide-content transition when selecting a different system.
+  - Improved project summary, architecture detail, and metric text sizes and wrapping.
+- `src/components/Experience.jsx`, `src/components/Capabilities.jsx`, `src/components/RecentWork.jsx`, and `src/components/Contact.jsx`:
+  - Improved reading text sizing, line height, and heading wrapping while retaining the existing Barlow Condensed, Source Sans 3, and IBM Plex Mono roles.
+- `src/components/Contact.jsx` and `src/index.css`:
+  - Added a small icon scale confirmation when the email copy action succeeds.
+- Existing global `prefers-reduced-motion` rules suppress the added CSS animations and transitions; no motion dependency was added.
+
+### 7.2 Verification (Session 4)
+
+- `npm run build`: passed. Vite emitted existing advisory warnings for stale Browserslist data and the Three.js chunk exceeding 500 kB.
+- `npm test`: **13/13 passed**.
+- `git diff --check`: passed.
+- Checked desktop (`1440×900`) and mobile (`390×844`) renders in Chrome. Board contents remain legible, status labels stay on one line, and the mobile project section remains readable.
+- Motion capture of the project slide transition completed at 320 ms. Reduced-motion CSS was inspected; the capture tool did not finish a reduced-motion capture because it reported a long-running animation. A headless reduced-motion render confirmed the board is static and fully visible.
+- The changed-file design detector reported only advisory findings: three existing `#D49B22` scrollbar colors in `src/index.css` and one intentional 11px status label in `src/components/Hero.jsx`.
+- Changes are local across `src/components/Capabilities.jsx`, `src/components/Contact.jsx`, `src/components/Experience.jsx`, `src/components/Hero.jsx`, `src/components/Projects.jsx`, `src/components/RecentWork.jsx`, `src/index.css`, and `session.md`.

@@ -64,6 +64,16 @@
 @layer base {
     :root {
         --rake: -11deg;
+        --ease-fluid: cubic-bezier(0.16, 1, 0.3, 1);
+        --ease-fluid-soft: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
+        --dur-micro: 240ms;
+        --dur-rail: 480ms;
+        --dur-slide: 560ms;
+        --dur-sheet-in: 520ms;
+        --dur-sheet-out: 250ms;
+        --dur-hero: 920ms;
+        --dur-composure: 780ms;
     }
 
     *,
@@ -133,9 +143,25 @@
         *,
         *::before,
         *::after {
-            animation-duration: 0.01ms !important;
-            animation-iteration-count: 1 !important;
-            transition-duration: 0.01ms !important;
+            animation: none !important;
+            scroll-behavior: auto !important;
+            transition-property: opacity, background-color, color, border-color, visibility !important;
+            transition-duration: 120ms !important;
+            transition-timing-function: ease !important;
+        }
+        [data-fluid-item],
+        [data-fluid-rule],
+        .fluid-sheet,
+        .fluid-assistant,
+        .fluid-dock,
+        .fluid-launcher,
+        .fluid-drawer,
+        .slide-layer-in,
+        .slide-layer-out {
+            transform: none !important;
+        }
+        .fluid-drawer {
+            clip-path: none !important;
         }
     }
 
@@ -208,5 +234,487 @@
 
     .text-pretty {
         text-wrap: pretty;
+    }
+}
+
+/* Shared state shells (work identically across normal & reduced motion) */
+.raked-clip-overlay {
+    transition:
+        clip-path var(--dur-rail) var(--ease-fluid-soft),
+        opacity 180ms ease;
+    will-change: clip-path;
+}
+
+.fluid-scrim[data-state="open"] {
+    opacity: 1;
+}
+
+.fluid-scrim[data-state="closing"],
+.fluid-scrim[data-state="closed"] {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.fluid-sheet[data-state="open"] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+.fluid-sheet[data-state="closing"],
+.fluid-sheet[data-state="closed"] {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.fluid-assistant {
+    transform-origin: bottom right;
+}
+
+.fluid-assistant[data-state="open"] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+.fluid-assistant[data-state="closing"] {
+    opacity: 0;
+    visibility: visible;
+    pointer-events: none;
+}
+
+.fluid-assistant[data-state="closed"] {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.fluid-dock[data-state="closed"] {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(0, 22px, 0) scale(0.985);
+    transition:
+        transform 260ms var(--ease-exit),
+        opacity 220ms var(--ease-exit),
+        visibility 0ms linear 260ms;
+}
+
+.fluid-dock[data-state="open"] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+        transform 540ms var(--ease-fluid),
+        opacity 400ms var(--ease-fluid),
+        visibility 0ms linear 0ms;
+}
+
+.fluid-launcher[data-state="closed"] {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 10px, 0) scale(0.94);
+    transition:
+        transform 220ms var(--ease-exit),
+        opacity 180ms var(--ease-exit);
+}
+
+.fluid-launcher[data-state="open"] {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+        transform 460ms var(--ease-fluid),
+        opacity 340ms var(--ease-fluid);
+}
+
+@media (max-width: 639px) {
+    .fluid-launcher[data-state="open"][data-dock="active"] {
+        transform: translate3d(0, -52px, 0) scale(1);
+    }
+    .fluid-launcher[data-state="closed"][data-dock="active"] {
+        transform: translate3d(0, -42px, 0) scale(0.94);
+    }
+}
+
+.fluid-drawer[data-state="open"] {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+}
+
+.fluid-drawer[data-state="closing"],
+.fluid-drawer[data-state="closed"] {
+    opacity: 0;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .fluid-scrim[data-state="open"] {
+        animation: scrim-in 420ms var(--ease-fluid) both;
+    }
+
+    .fluid-scrim[data-state="closing"] {
+        animation: scrim-out var(--dur-sheet-out) var(--ease-exit) both;
+    }
+
+    .fluid-sheet[data-state="open"] {
+        animation: sheet-in var(--dur-sheet-in) var(--ease-fluid) both;
+    }
+
+    .fluid-sheet[data-state="closing"] {
+        animation: sheet-out var(--dur-sheet-out) var(--ease-exit) both;
+    }
+
+    .fluid-assistant[data-state="open"] {
+        animation: assistant-in var(--dur-sheet-in) var(--ease-fluid) both;
+    }
+
+    .fluid-assistant[data-state="closing"] {
+        animation: assistant-out var(--dur-sheet-out) var(--ease-exit) both;
+    }
+
+    .fluid-drawer[data-state="open"] {
+        animation: drawer-in 480ms var(--ease-fluid-soft) both;
+    }
+
+    .fluid-drawer[data-state="closing"] {
+        animation: drawer-out 250ms var(--ease-exit) both;
+    }
+    /* 1. Focal First-Viewport Opening Choreography */
+    .hero-rule-draw {
+        transform-origin: left center;
+        animation: rule-glide 880ms var(--ease-fluid-soft) backwards;
+    }
+
+    .hero-stage-1 {
+        animation: calm-settle 860ms var(--ease-fluid) backwards;
+    }
+
+    .hero-stage-2 {
+        animation: calm-settle 880ms var(--ease-fluid) 90ms backwards;
+    }
+
+    .hero-stage-3 {
+        animation: calm-settle 920ms var(--ease-fluid) 180ms backwards;
+    }
+
+    .production-board.has-entered {
+        animation: board-arrive var(--dur-hero) var(--ease-fluid) 60ms backwards;
+    }
+
+    .production-board-head::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: -1px;
+        width: 100%;
+        height: 1.5px;
+        background: #EBB941;
+        transform: scaleX(0);
+        transform-origin: left center;
+        pointer-events: none;
+        transition: transform 680ms var(--ease-fluid-soft);
+    }
+
+    .production-board.has-entered .production-board-head::after {
+        animation: board-calibrate 1250ms var(--ease-fluid-soft) 240ms backwards;
+    }
+
+    .production-board:hover .production-board-head::after {
+        transform: scaleX(1);
+    }
+
+    .production-board-row {
+        animation: row-settle 720ms var(--ease-fluid) calc(160ms + var(--row-idx, 0) * 45ms) backwards;
+    }
+
+    .board-row-title {
+        transition:
+            transform 320ms var(--ease-fluid-soft),
+            color 220ms ease;
+    }
+
+    .production-board-row:is(:hover, :focus-visible) .board-row-title {
+        transform: translate3d(4px, 0, 0);
+    }
+
+    /* 2. Two-Layer Physical Slide-Rack Carriage & Pipeline Stages */
+    .slide-layer-out {
+        animation: slide-plate-out 480ms var(--ease-fluid-soft) forwards;
+    }
+
+    .slide-layer-in {
+        animation: slide-plate-in 480ms var(--ease-fluid) forwards;
+    }
+
+    .slide-rack-content {
+        animation: slide-rack-change var(--dur-slide) var(--ease-fluid-soft) backwards;
+    }
+
+    .pipeline-stage-item {
+        animation: pipeline-stage-in 480ms var(--ease-fluid) calc(var(--stage-idx, 0) * 38ms) backwards;
+    }
+
+    /* 3. Progressive Below-the-Fold Composure (never hidden unless armed below fold) */
+    [data-fluid-item][data-fluid-state="pending"] {
+        opacity: 0.18;
+        transform: translate3d(0, 14px, 0);
+    }
+
+    [data-fluid-item][data-fluid-state="settled"] {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        transition:
+            transform var(--dur-composure) var(--ease-fluid-soft) calc(var(--stagger, 0) * 65ms),
+            opacity 620ms var(--ease-fluid) calc(var(--stagger, 0) * 65ms);
+    }
+
+    [data-fluid-rule][data-fluid-state="pending"] {
+        opacity: 0.35;
+        transform: scaleX(0.96);
+        transform-origin: left bottom;
+    }
+
+    [data-fluid-rule][data-fluid-state="settled"] {
+        opacity: 1;
+        transform: scaleX(1);
+        transform-origin: left bottom;
+        transition:
+            transform 820ms var(--ease-fluid-soft),
+            opacity 640ms var(--ease-fluid);
+    }
+
+    /* 4. Child-Carried Tactile Hardware Feedback (outer hitbox stays completely stationary) */
+    .action-arrow {
+        transition: transform 280ms var(--ease-fluid);
+    }
+
+    .action-down {
+        transition: transform 280ms var(--ease-fluid);
+    }
+
+    .tactile-inner {
+        transition: transform 240ms var(--ease-fluid);
+    }
+
+    :is(a, button):active .tactile-inner {
+        transform: scale(0.982);
+        transition-duration: 90ms;
+    }
+
+    :is(a, button):is(:hover, :focus-visible) .action-arrow {
+        transform: translate3d(2.5px, -2.5px, 0);
+    }
+
+    :is(a, button):is(:hover, :focus-visible) .action-down {
+        transform: translate3d(0, 2px, 0);
+    }
+
+    .copy-confirmed svg {
+        animation: copy-confirmation 380ms var(--ease-fluid);
+    }
+
+    .chat-msg-enter {
+        animation: chat-msg-in 380ms var(--ease-fluid) backwards;
+    }
+
+    .drawer-item-enter {
+        animation: calm-settle 460ms var(--ease-fluid) calc(60ms + var(--item-idx, 0) * 35ms) backwards;
+    }
+
+    @keyframes rule-glide {
+        from {
+            opacity: 0.4;
+            transform: scaleX(0.92);
+        }
+        to {
+            opacity: 1;
+            transform: scaleX(1);
+        }
+    }
+
+    @keyframes calm-settle {
+        from {
+            opacity: 0.01;
+            transform: translate3d(0, 12px, 0);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    @keyframes board-arrive {
+        from {
+            clip-path: inset(0 0 100% 0);
+        }
+        to {
+            clip-path: inset(0 0 0 0);
+        }
+    }
+
+    @keyframes board-calibrate {
+        0% {
+            transform: scaleX(0);
+            opacity: 1;
+        }
+        55% {
+            transform: scaleX(1);
+            opacity: 1;
+        }
+        100% {
+            transform: scaleX(0);
+            opacity: 0.6;
+        }
+    }
+
+    @keyframes row-settle {
+        from {
+            opacity: 0.01;
+            transform: translate3d(0, 9px, 0);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    @keyframes slide-plate-out {
+        from {
+            transform: translate3d(0, 0, 0);
+        }
+        to {
+            transform: translate3d(calc(var(--slide-dir, 1) * -14px), 0, 0);
+        }
+    }
+
+    @keyframes slide-plate-in {
+        from {
+            opacity: 0;
+            transform: translate3d(calc(var(--slide-dir, 1) * 18px), 0, 0);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    @keyframes slide-rack-change {
+        from {
+            opacity: 0.55;
+            transform: translate3d(calc(var(--slide-dir, 1) * 14px), 0, 0);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    @keyframes pipeline-stage-in {
+        from {
+            opacity: 0.01;
+            transform: translate3d(10px, 0, 0);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    @keyframes copy-confirmation {
+        from {
+            transform: scale(0.72);
+        }
+        to {
+            transform: scale(1);
+        }
+    }
+
+    @keyframes chat-msg-in {
+        from {
+            opacity: 0.01;
+            transform: translate3d(0, 8px, 0);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    @keyframes scrim-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes scrim-out {
+        from { opacity: 1; }
+        to { opacity: 0; }
+    }
+
+    @keyframes sheet-in {
+        from {
+            opacity: 0;
+            transform: translate3d(0, 18px, 0) scale(0.984);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+    }
+
+    @keyframes sheet-out {
+        from {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+        to {
+            opacity: 0;
+            transform: translate3d(0, 14px, 0) scale(0.986);
+        }
+    }
+
+    @keyframes assistant-in {
+        from {
+            opacity: 0;
+            transform: translate3d(0, 16px, 0) scale(0.955);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+    }
+
+    @keyframes assistant-out {
+        from {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+        to {
+            opacity: 0;
+            transform: translate3d(0, 14px, 0) scale(0.962);
+        }
+    }
+
+    @keyframes drawer-in {
+        from {
+            opacity: 0;
+            clip-path: inset(0 0 100% 0);
+        }
+        to {
+            opacity: 1;
+            clip-path: inset(0 0 0 0);
+        }
+    }
+
+    @keyframes drawer-out {
+        from {
+            opacity: 1;
+            clip-path: inset(0 0 0 0);
+        }
+        to {
+            opacity: 0;
+            clip-path: inset(0 0 100% 0);
+        }
     }
 }

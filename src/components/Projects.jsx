@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowUpRight, CheckCircle2, Cpu, ExternalLink, Github, X } from 'lucide-react'
+import { usePresence } from '../hooks/usePresence'
+import { computeSkewedClipPolygon, computeSlideDirection, prefersReducedMotion } from '../utils/motion'
 import { resolveProjectHash } from '../utils/urlState'
 
 function Projects() {
@@ -182,17 +184,98 @@ function Projects() {
         [],
     )
 
+    const projectIds = useMemo(() => projects.map((p) => p.id), [projects])
     const [selectedId, setSelectedId] = useState('scritur')
+    const [outgoingId, setOutgoingId] = useState(null)
+    const [slideDirection, setSlideDirection] = useState(1)
     const [activeId, setActiveId] = useState(null)
+    const [tabClip, setTabClip] = useState({ opacity: 0, polygon: computeSkewedClipPolygon(null) })
+
     const activeSlide = useMemo(() => projects.find((p) => p.id === selectedId) ?? projects[0], [selectedId, projects])
+    const outgoingSlide = useMemo(
+        () => (outgoingId ? projects.find((p) => p.id === outgoingId) ?? null : null),
+        [outgoingId, projects],
+    )
     const activeProject = useMemo(() => projects.find((p) => p.id === activeId) ?? null, [activeId, projects])
+    const lastProjectRef = useRef(null)
+    if (activeProject) {
+        lastProjectRef.current = activeProject
+    }
+    const displayedProject = activeProject ?? lastProjectRef.current
+    const modalPresence = usePresence(Boolean(activeProject), 250)
+
+    const tabRailRef = useRef(null)
+    const tabRefs = useRef({})
+    const slideTimerRef = useRef(null)
     const closeButtonRef = useRef(null)
     const modalContentRef = useRef(null)
     const previousFocusRef = useRef(null)
 
+    useEffect(() => () => clearTimeout(slideTimerRef.current), [])
+
+    const selectSlide = useCallback(
+        (nextId) => {
+            setSelectedId((prevId) => {
+                if (prevId === nextId) return prevId
+                const dir = computeSlideDirection(projectIds, prevId, nextId)
+                setSlideDirection(dir || 1)
+                if (!prefersReducedMotion()) {
+                    setOutgoingId(prevId)
+                    clearTimeout(slideTimerRef.current)
+                    slideTimerRef.current = setTimeout(() => {
+                        setOutgoingId(null)
+                    }, 500)
+                } else {
+                    setOutgoingId(null)
+                }
+                return nextId
+            })
+        },
+        [projectIds],
+    )
+
+    const syncTabIndicator = useCallback(() => {
+        const activeEl = tabRefs.current[activeSlide.id]
+        if (!activeEl) return
+        setTabClip({
+            opacity: 1,
+            polygon: computeSkewedClipPolygon({
+                x: activeEl.offsetLeft,
+                y: activeEl.offsetTop,
+                width: activeEl.offsetWidth,
+                height: activeEl.offsetHeight,
+            }),
+        })
+    }, [activeSlide.id])
+
+    useEffect(() => {
+        syncTabIndicator()
+        window.addEventListener('resize', syncTabIndicator)
+        return () => window.removeEventListener('resize', syncTabIndicator)
+    }, [syncTabIndicator])
+
+    const handleTabKeyDown = (event, currentIdx) => {
+        let nextIdx = null
+        if (event.key === 'ArrowRight') {
+            nextIdx = (currentIdx + 1) % projects.length
+        } else if (event.key === 'ArrowLeft') {
+            nextIdx = (currentIdx - 1 + projects.length) % projects.length
+        } else if (event.key === 'Home') {
+            nextIdx = 0
+        } else if (event.key === 'End') {
+            nextIdx = projects.length - 1
+        }
+        if (nextIdx !== null) {
+            event.preventDefault()
+            const targetProj = projects[nextIdx]
+            selectSlide(targetProj.id)
+            tabRefs.current[targetProj.id]?.focus()
+        }
+    }
+
     const openProject = (id) => {
         previousFocusRef.current = document.activeElement
-        setSelectedId(id)
+        selectSlide(id)
         setActiveId(id)
         window.history.pushState(null, '', `${window.location.pathname}${window.location.search}#project=${id}`)
     }
@@ -206,12 +289,11 @@ function Projects() {
     }, [])
 
     useEffect(() => {
-        const validIds = projects.map((p) => p.id)
         const syncHash = () => {
-            const matched = resolveProjectHash(window.location.hash, validIds)
+            const matched = resolveProjectHash(window.location.hash, projectIds)
             setActiveId(matched)
             if (matched) {
-                setSelectedId(matched)
+                selectSlide(matched)
             }
         }
         syncHash()
@@ -221,7 +303,7 @@ function Projects() {
             window.removeEventListener('hashchange', syncHash)
             window.removeEventListener('popstate', syncHash)
         }
-    }, [projects])
+    }, [projectIds, selectSlide])
 
     useEffect(() => {
         if (!activeProject) return undefined
@@ -258,127 +340,219 @@ function Projects() {
         }
     }, [activeProject, closeProject])
 
+    const renderOverviewBody = (slide) => (
+        <>
+            <div>
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-carbon/20">
+                    <span className="font-mono text-xs font-semibold tabular-nums text-carbon">
+                        {slide.code} · {slide.year}
+                    </span>
+                    <span className={`font-display text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 ${slide.badgeClass}`}>
+                        {slide.status}
+                    </span>
+                </div>
+
+                <h3 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-carbon leading-tight mb-1.5 text-balance">
+                    {slide.title}
+                </h3>
+
+                <p className="font-sans text-base font-semibold text-vermilion mb-4 text-pretty">
+                    {slide.tagline}
+                </p>
+
+                <p className="max-w-[70ch] text-base leading-relaxed text-pretty text-ink-secondary mb-6">
+                    {slide.summary}
+                </p>
+
+                <ul className="mb-6 space-y-2 border-t border-carbon/20 pt-4">
+                    {slide.metrics.slice(0, 3).map((metric, mIdx) => (
+                        <li key={mIdx} className="flex items-start gap-2.5 text-sm sm:text-base text-carbon font-medium leading-snug">
+                            <span className="mt-1.5 h-2 w-2 bg-bottle flex-shrink-0" aria-hidden="true" />
+                            <span>{metric}</span>
+                        </li>
+                    ))}
+                </ul>
+
+                <div className="flex flex-wrap gap-1.5 mb-7">
+                    {slide.tech.map((t) => (
+                        <span
+                            key={t}
+                            className="font-mono text-xs border border-carbon/30 bg-ivory-warm px-2.5 py-0.5 text-carbon"
+                        >
+                            {t}
+                        </span>
+                    ))}
+                </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+                <button
+                    type="button"
+                    onClick={() => openProject(slide.id)}
+                    className="rake-box inline-flex items-center bg-carbon px-5 py-2.5 text-bed-lit hover:bg-carbon-slate transition-colors duration-200 border-[1.5px] border-carbon cursor-pointer"
+                >
+                    <span className="rake-unskew tactile-inner inline-flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider">
+                        <span>Architecture Deep-Dive</span>
+                        <ArrowUpRight className="action-arrow w-4 h-4" aria-hidden="true" />
+                    </span>
+                </button>
+
+                {slide.links.live && (
+                    <a
+                        href={slide.links.live}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 border-[1.5px] border-carbon bg-bottle px-4 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-ivory hover:bg-bottle-dark transition-colors duration-200"
+                    >
+                        <span className="tactile-inner inline-flex items-center gap-1.5">
+                            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Live Demo</span>
+                        </span>
+                    </a>
+                )}
+
+                {slide.links.github && (
+                    <a
+                        href={slide.links.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-carbon hover:text-vermilion transition-colors duration-200 py-2 px-3 underline"
+                    >
+                        <Github className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Repository</span>
+                    </a>
+                )}
+            </div>
+        </>
+    )
+
+    const renderPipelineBody = (slide) => (
+        <>
+            <div>
+                <div className="flex items-center justify-between pb-3 border-b border-ivory/20 mb-5">
+                    <div className="flex items-center gap-2">
+                        <Cpu className="w-4 h-4 text-bed-lit" aria-hidden="true" />
+                        <span className="font-display text-base font-bold uppercase tracking-wider text-bed-lit">
+                            System Pipeline
+                        </span>
+                    </div>
+                    <span className="font-mono text-xs text-ink-onDarkMuted tabular-nums">
+                        4 STAGES
+                    </span>
+                </div>
+
+                <div className="divide-y divide-ivory/15">
+                    {slide.architectureFlow.map((stage, sIdx) => (
+                        <div
+                            key={stage.step}
+                            className="py-3.5 first:pt-0 last:pb-0"
+                        >
+                            <div className="font-mono text-xs font-semibold text-bed-lit mb-1 tabular-nums">
+                                0{sIdx + 1}. {stage.step}
+                            </div>
+                            <p className="text-sm sm:text-base text-ink-onDarkMuted leading-relaxed text-pretty">
+                                {stage.detail}
+                            </p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            <div className="mt-6 pt-4 border-t border-ivory/20 flex items-center justify-between font-mono text-xs text-ivory group-hover:text-bed-lit transition-colors duration-200">
+                <span>OPEN FULL CASE STUDY</span>
+                <ArrowUpRight className="action-arrow w-4 h-4" aria-hidden="true" />
+            </div>
+        </>
+    )
+
     return (
         <section id="projects" className="relative py-20 md:py-24 border-b-[1.5px] border-carbon">
             <div className="shell">
                 {/* Section Header */}
-                <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end border-b-[1.5px] border-carbon pb-5">
-                    <h2 className="font-display font-extrabold uppercase text-4xl sm:text-6xl tracking-[-0.02em] text-carbon leading-none">
+                <div data-fluid-rule className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end border-b-[1.5px] border-carbon pb-5">
+                    <h2 className="font-display font-extrabold uppercase text-4xl sm:text-6xl tracking-[-0.02em] text-carbon leading-none text-balance">
                         Shipped Production Systems
                     </h2>
-                    <p className="max-w-md text-sm sm:text-base text-ink-secondary font-medium leading-snug">
+                    <p className="max-w-md text-base text-ink-secondary font-medium leading-relaxed text-pretty">
                         Switch slides below to inspect each architecture or open the full case study.
                     </p>
                 </div>
 
-                {/* Raked Timetable Slide Rack Tabs */}
-                <div role="tablist" aria-label="Production systems slides" className="flex flex-wrap items-end gap-y-2 px-1 sm:px-3">
+                {/* Raked Timetable Slide Rack Tabs with Dual-Layer Clipped Parallelogram Carriage */}
+                <div
+                    ref={tabRailRef}
+                    role="tablist"
+                    aria-label="Production systems slides"
+                    className="relative flex flex-wrap items-end gap-y-2 px-1 sm:px-3"
+                >
                     {projects.map((proj, idx) => {
                         const isSelected = proj.id === activeSlide.id
                         return (
                             <button
                                 key={proj.id}
+                                ref={(el) => {
+                                    tabRefs.current[proj.id] = el
+                                }}
                                 type="button"
                                 role="tab"
                                 aria-selected={isSelected}
-                                onClick={() => setSelectedId(proj.id)}
-                                className={`rake-box ${idx > 0 ? 'sm:-ml-[1.5px]' : ''} border-[1.5px] border-b-0 border-carbon px-4 py-2 transition-colors cursor-pointer ${
-                                    isSelected
-                                        ? 'bg-carbon text-bed-lit z-10'
-                                        : 'bg-ivory-warm text-carbon hover:bg-ivory'
-                                }`}
+                                tabIndex={isSelected ? 0 : -1}
+                                onClick={() => selectSlide(proj.id)}
+                                onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                                className={`rake-box relative ${idx > 0 ? 'sm:-ml-[1.5px]' : ''} border-[1.5px] border-b-0 border-carbon bg-ivory-warm text-carbon hover:bg-ivory px-4 py-2 transition-colors duration-200 cursor-pointer`}
                             >
-                                <span className="rake-unskew inline-flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider">
+                                <span className="rake-unskew tactile-inner inline-flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider">
                                     <span className="font-mono text-xs tabular-nums opacity-80">{proj.code}</span>
                                     <span>{proj.shortName}</span>
                                 </span>
                             </button>
                         )
                     })}
-                </div>
 
-                {/* Flush Split Slide Plate (No nested bordered card) */}
-                <article className="border-[1.5px] border-carbon grid grid-cols-1 lg:grid-cols-12">
-                    {/* Left Opaque Bible Ivory Pane */}
-                    <div className="lg:col-span-7 bg-ivory p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
-                        <div>
-                            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-carbon/20">
-                                <span className="font-mono text-xs font-semibold tabular-nums text-carbon">
-                                    {activeSlide.code} · {activeSlide.year}
-                                </span>
-                                <span className={`font-display text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 ${activeSlide.badgeClass}`}>
-                                    {activeSlide.status}
-                                </span>
-                            </div>
-
-                            <h3 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-carbon leading-tight mb-1.5">
-                                {activeSlide.title}
-                            </h3>
-
-                            <p className="font-sans text-sm sm:text-base font-semibold text-vermilion mb-4">
-                                {activeSlide.tagline}
-                            </p>
-
-                            <p className="text-sm sm:text-base leading-relaxed text-ink-secondary mb-6">
-                                {activeSlide.summary}
-                            </p>
-
-                            <ul className="mb-6 space-y-2 border-t border-carbon/20 pt-4">
-                                {activeSlide.metrics.slice(0, 3).map((metric, mIdx) => (
-                                    <li key={mIdx} className="flex items-start gap-2.5 text-xs sm:text-sm text-carbon font-medium">
-                                        <span className="mt-1.5 h-2 w-2 bg-bottle flex-shrink-0" aria-hidden="true" />
-                                        <span>{metric}</span>
-                                    </li>
-                                ))}
-                            </ul>
-
-                            <div className="flex flex-wrap gap-1.5 mb-7">
-                                {activeSlide.tech.map((t) => (
-                                    <span
-                                        key={t}
-                                        className="font-mono text-xs border border-carbon/30 bg-ivory-warm px-2.5 py-0.5 text-carbon"
-                                    >
-                                        {t}
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-3 pt-2">
-                            <button
-                                type="button"
-                                onClick={() => openProject(activeSlide.id)}
-                                className="rake-box inline-flex items-center bg-carbon px-5 py-2.5 text-bed-lit hover:bg-carbon-slate transition-colors border-[1.5px] border-carbon cursor-pointer"
+                    <div
+                        aria-hidden="true"
+                        className="raked-clip-overlay pointer-events-none absolute inset-0 flex flex-wrap items-end gap-y-2 px-1 sm:px-3 z-10"
+                        style={{
+                            opacity: tabClip.opacity,
+                            clipPath: tabClip.polygon,
+                        }}
+                    >
+                        {projects.map((proj, idx) => (
+                            <span
+                                key={proj.id}
+                                className={`rake-box ${idx > 0 ? 'sm:-ml-[1.5px]' : ''} border-[1.5px] border-b-0 border-carbon bg-carbon text-bed-lit px-4 py-2`}
                             >
                                 <span className="rake-unskew inline-flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider">
-                                    <span>Architecture Deep-Dive</span>
-                                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                                    <span className="font-mono text-xs tabular-nums opacity-80">{proj.code}</span>
+                                    <span>{proj.shortName}</span>
                                 </span>
-                            </button>
+                            </span>
+                        ))}
+                    </div>
+                </div>
 
-                            {activeSlide.links.live && (
-                                <a
-                                    href={activeSlide.links.live}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1.5 border-[1.5px] border-carbon bg-bottle px-4 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-ivory hover:bg-bottle-dark transition-colors"
-                                >
-                                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                                    <span>Live Demo</span>
-                                </a>
-                            )}
-
-                            {activeSlide.links.github && (
-                                <a
-                                    href={activeSlide.links.github}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-carbon hover:text-vermilion transition-colors py-2 px-3 underline"
-                                >
-                                    <Github className="w-3.5 h-3.5" aria-hidden="true" />
-                                    <span>Repository</span>
-                                </a>
-                            )}
+                {/* Flush Split Slide Plate with Two-Layer Physical Slide Continuity */}
+                <article data-fluid-item className="border-[1.5px] border-carbon grid grid-cols-1 lg:grid-cols-12">
+                    {/* Left Opaque Bible Ivory Pane */}
+                    <div className="lg:col-span-7 bg-ivory grid overflow-hidden">
+                        {outgoingSlide && (
+                            <div
+                                key={`out-${outgoingSlide.id}`}
+                                aria-hidden="true"
+                                style={{ '--slide-dir': slideDirection }}
+                                className="slide-layer-out col-start-1 row-start-1 bg-ivory p-6 sm:p-8 lg:p-10 flex flex-col justify-between pointer-events-none select-none z-0"
+                            >
+                                {renderOverviewBody(outgoingSlide)}
+                            </div>
+                        )}
+                        <div
+                            key={activeSlide.id}
+                            style={{ '--slide-dir': slideDirection }}
+                            className={`col-start-1 row-start-1 bg-ivory p-6 sm:p-8 lg:p-10 flex flex-col justify-between relative z-10 ${
+                                outgoingSlide ? 'slide-layer-in' : ''
+                            }`}
+                        >
+                            {renderOverviewBody(activeSlide)}
                         </div>
                     </div>
 
@@ -386,62 +560,50 @@ function Projects() {
                     <button
                         type="button"
                         onClick={() => openProject(activeSlide.id)}
-                        className="lg:col-span-5 text-left cursor-pointer bg-carbon text-ivory p-6 sm:p-8 lg:p-10 border-t-[1.5px] lg:border-t-0 lg:border-l-[1.5px] border-carbon hover:bg-carbon-slate transition-colors flex flex-col justify-between group"
+                        className="lg:col-span-5 text-left cursor-pointer bg-carbon text-ivory border-t-[1.5px] lg:border-t-0 lg:border-l-[1.5px] border-carbon hover:bg-carbon-slate transition-colors duration-300 grid overflow-hidden group"
                     >
-                        <div>
-                            <div className="flex items-center justify-between pb-3 border-b border-ivory/20 mb-5">
-                                <div className="flex items-center gap-2">
-                                    <Cpu className="w-4 h-4 text-bed-lit" aria-hidden="true" />
-                                    <span className="font-display text-base font-bold uppercase tracking-wider text-bed-lit">
-                                        System Pipeline
-                                    </span>
-                                </div>
-                                <span className="font-mono text-[11px] text-ink-onDarkMuted tabular-nums">
-                                    4 STAGES
-                                </span>
+                        {outgoingSlide && (
+                            <div
+                                key={`out-pipe-${outgoingSlide.id}`}
+                                aria-hidden="true"
+                                style={{ '--slide-dir': slideDirection }}
+                                className="slide-layer-out col-start-1 row-start-1 bg-carbon p-6 sm:p-8 lg:p-10 flex flex-col justify-between pointer-events-none select-none z-0"
+                            >
+                                {renderPipelineBody(outgoingSlide)}
                             </div>
-
-                            <div className="divide-y divide-ivory/15">
-                                {activeSlide.architectureFlow.map((stage, sIdx) => (
-                                    <div key={stage.step} className="py-3.5 first:pt-0 last:pb-0">
-                                        <div className="font-mono text-xs font-semibold text-bed-lit mb-1 tabular-nums">
-                                            0{sIdx + 1}. {stage.step}
-                                        </div>
-                                        <p className="text-xs sm:text-sm text-ink-onDarkMuted leading-relaxed">
-                                            {stage.detail}
-                                        </p>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="mt-6 pt-4 border-t border-ivory/20 flex items-center justify-between font-mono text-xs text-ivory group-hover:text-bed-lit transition-colors">
-                            <span>OPEN FULL CASE STUDY</span>
-                            <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                        )}
+                        <div
+                            key={activeSlide.id}
+                            style={{ '--slide-dir': slideDirection }}
+                            className={`col-start-1 row-start-1 bg-carbon group-hover:bg-carbon-slate transition-colors duration-300 p-6 sm:p-8 lg:p-10 flex flex-col justify-between relative z-10 ${
+                                outgoingSlide ? 'slide-layer-in' : ''
+                            }`}
+                        >
+                            {renderPipelineBody(activeSlide)}
                         </div>
                     </button>
                 </article>
 
                 {/* Compact All-Systems Timetable Ledger */}
-                <div className="mt-6 border-[1.5px] border-carbon bg-ivory-warm divide-y divide-carbon/20">
+                <div data-fluid-item style={{ '--stagger': 1 }} className="mt-6 border-[1.5px] border-carbon bg-ivory-warm divide-y divide-carbon/20">
                     {projects.map((proj) => {
                         const isSelected = proj.id === activeSlide.id
                         return (
                             <div
                                 key={proj.id}
-                                className={`px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors ${
+                                className={`px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors duration-300 ${
                                     isSelected ? 'bg-ivory font-semibold' : 'hover:bg-ivory'
                                 }`}
                             >
                                 <button
                                     type="button"
-                                    onClick={() => setSelectedId(proj.id)}
+                                    onClick={() => selectSlide(proj.id)}
                                     className="flex items-center gap-3 text-left cursor-pointer group"
                                 >
                                     <span className={`font-mono text-xs px-2 py-0.5 tabular-nums ${proj.badgeClass}`}>
                                         {proj.code}
                                     </span>
-                                    <span className="font-display text-lg font-bold uppercase tracking-tight text-carbon group-hover:text-vermilion transition-colors">
+                                    <span className="font-display text-lg font-bold uppercase tracking-tight text-carbon group-hover:text-vermilion transition-colors duration-200">
                                         {proj.shortName}
                                     </span>
                                     <span className="hidden md:inline text-sm text-ink-secondary font-normal">
@@ -454,10 +616,10 @@ function Projects() {
                                     <button
                                         type="button"
                                         onClick={() => openProject(proj.id)}
-                                        className="inline-flex items-center gap-1 text-carbon hover:text-vermilion font-semibold underline cursor-pointer"
+                                        className="inline-flex items-center gap-1 text-carbon hover:text-vermilion font-semibold underline cursor-pointer transition-colors duration-200"
                                     >
                                         <span>Inspect</span>
-                                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                                        <ArrowUpRight className="action-arrow w-3.5 h-3.5" aria-hidden="true" />
                                     </button>
                                 </div>
                             </div>
@@ -466,39 +628,42 @@ function Projects() {
                 </div>
             </div>
 
-            {/* Case Study Modal */}
-            {activeProject &&
+            {/* Case Study Modal with Reversible Fluid Presence */}
+            {modalPresence.isMounted &&
+                displayedProject &&
                 createPortal(
                     <div
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="modal-project-title"
                         data-lenis-prevent
-                        className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6 md:p-10 bg-carbon/80 backdrop-blur-sm"
+                        data-state={modalPresence.dataState}
+                        className="fluid-scrim fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6 md:p-10 bg-carbon/80"
                         onClick={closeProject}
                     >
                         <div
                             ref={modalContentRef}
                             data-lenis-prevent
-                            className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto border-2 border-carbon bg-ivory text-carbon animate-modal-in"
+                            data-state={modalPresence.dataState}
+                            className="fluid-sheet relative max-h-[90vh] w-full max-w-3xl overflow-y-auto border-2 border-carbon bg-ivory text-carbon"
                             onClick={(e) => e.stopPropagation()}
                         >
                             {/* Carbon Modal Banner */}
                             <div className="bg-carbon text-ivory px-6 sm:px-9 py-4 flex items-center justify-between gap-4 border-b-[1.5px] border-carbon">
                                 <div className="flex flex-wrap items-center gap-3 font-mono text-xs tabular-nums">
-                                    <span className={`font-display font-bold uppercase tracking-wider px-2.5 py-0.5 ${activeProject.badgeClass}`}>
-                                        {activeProject.status}
+                                    <span className={`font-display font-bold uppercase tracking-wider px-2.5 py-0.5 ${displayedProject.badgeClass}`}>
+                                        {displayedProject.status}
                                     </span>
-                                    <span className="text-bed-lit">{activeProject.code}</span>
+                                    <span className="text-bed-lit">{displayedProject.code}</span>
                                     <span className="text-ivory/40">·</span>
-                                    <span>{activeProject.year}</span>
+                                    <span>{displayedProject.year}</span>
                                 </div>
 
                                 <button
                                     ref={closeButtonRef}
                                     type="button"
                                     onClick={closeProject}
-                                    className="w-10 h-10 flex items-center justify-center border border-ivory/30 text-ivory hover:bg-bed hover:text-carbon hover:border-bed transition-colors cursor-pointer"
+                                    className="w-10 h-10 flex items-center justify-center border border-ivory/30 text-ivory hover:bg-bed hover:text-carbon hover:border-bed transition-colors duration-200 cursor-pointer"
                                     aria-label="Close modal"
                                 >
                                     <X className="w-4 h-4" aria-hidden="true" />
@@ -507,15 +672,15 @@ function Projects() {
 
                             <div className="p-6 sm:p-9 md:p-10">
                                 <h3 id="modal-project-title" className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-carbon mb-1.5">
-                                    {activeProject.title}
+                                    {displayedProject.title}
                                 </h3>
 
                                 <p className="font-sans text-sm sm:text-base font-semibold text-vermilion mb-5">
-                                    {activeProject.tagline}
+                                    {displayedProject.tagline}
                                 </p>
 
                                 <p className="text-sm sm:text-base text-ink-secondary leading-relaxed mb-7">
-                                    {activeProject.summary}
+                                    {displayedProject.summary}
                                 </p>
 
                                 <div className="mb-7 border-[1.5px] border-carbon bg-ivory-warm p-5 sm:p-6">
@@ -523,7 +688,7 @@ function Projects() {
                                         Key Verified Metrics &amp; Outcomes
                                     </span>
                                     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-carbon font-medium">
-                                        {activeProject.metrics.map((metric, idx) => (
+                                        {displayedProject.metrics.map((metric, idx) => (
                                             <li key={idx} className="flex items-start gap-2.5">
                                                 <span className="mt-1.5 h-2 w-2 bg-bottle flex-shrink-0" aria-hidden="true" />
                                                 <span>{metric}</span>
@@ -537,7 +702,7 @@ function Projects() {
                                         Architectural Decisions &amp; Engineering Challenges
                                     </span>
                                     <ul className="space-y-3 text-xs sm:text-sm text-ink-secondary">
-                                        {activeProject.challenges.map((c, idx) => (
+                                        {displayedProject.challenges.map((c, idx) => (
                                             <li key={idx} className="flex items-start gap-2.5">
                                                 <CheckCircle2 className="w-4 h-4 text-bottle mt-0.5 flex-shrink-0" aria-hidden="true" />
                                                 <span className="leading-relaxed">{c}</span>
@@ -551,7 +716,7 @@ function Projects() {
                                         Stack &amp; Tools
                                     </span>
                                     <div className="flex flex-wrap gap-1.5">
-                                        {activeProject.tech.map((t) => (
+                                        {displayedProject.tech.map((t) => (
                                             <span key={t} className="font-mono text-xs border border-carbon/35 bg-ivory-warm px-2.5 py-1 text-carbon">
                                                 {t}
                                             </span>
@@ -561,33 +726,37 @@ function Projects() {
 
                                 <div className="pt-5 border-t-[1.5px] border-carbon flex flex-wrap items-center justify-between gap-4">
                                     <div className="flex flex-wrap items-center gap-3">
-                                        {activeProject.links.live && (
+                                        {displayedProject.links.live && (
                                             <a
-                                                href={activeProject.links.live}
+                                                href={displayedProject.links.live}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-2 bg-bottle px-5 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-ivory hover:bg-bottle-dark transition-colors border-[1.5px] border-carbon"
+                                                className="inline-flex items-center gap-2 bg-bottle px-5 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-ivory hover:bg-bottle-dark transition-colors duration-200 border-[1.5px] border-carbon"
                                             >
-                                                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                                                <span>Visit Live Platform</span>
+                                                <span className="tactile-inner inline-flex items-center gap-2">
+                                                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                                                    <span>Visit Live Platform</span>
+                                                </span>
                                             </a>
                                         )}
-                                        {activeProject.links.github && (
+                                        {displayedProject.links.github && (
                                             <a
-                                                href={activeProject.links.github}
+                                                href={displayedProject.links.github}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-2 border-[1.5px] border-carbon bg-ivory px-4 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-carbon hover:bg-ivory-warm transition-colors"
+                                                className="inline-flex items-center gap-2 border-[1.5px] border-carbon bg-ivory px-4 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-carbon hover:bg-ivory-warm transition-colors duration-200"
                                             >
-                                                <Github className="w-3.5 h-3.5" aria-hidden="true" />
-                                                <span>View Codebase</span>
+                                                <span className="tactile-inner inline-flex items-center gap-2">
+                                                    <Github className="w-3.5 h-3.5" aria-hidden="true" />
+                                                    <span>View Codebase</span>
+                                                </span>
                                             </a>
                                         )}
                                     </div>
                                     <button
                                         type="button"
                                         onClick={closeProject}
-                                        className="font-mono text-xs uppercase tracking-wider text-ink-muted hover:text-carbon transition-colors cursor-pointer"
+                                        className="font-mono text-xs uppercase tracking-wider text-ink-muted hover:text-carbon transition-colors duration-200 cursor-pointer"
                                     >
                                         Close [Esc]
                                     </button>
